@@ -60,10 +60,10 @@ describe('catalog data', () => {
       expect(new Set(catalog.map((item) => item.entryId)).size).toBe(2000)
     })
 
-    it('returns nothing to a signed-out visitor', async () => {
+    it('refuses a signed-out visitor', async () => {
       await runImport(fixtureEntries)
 
-      expect(await fetchCatalog(publishableClient())).toEqual([])
+      await expect(fetchCatalog(publishableClient())).rejects.toMatchObject({ code: '42501' })
     })
   })
 

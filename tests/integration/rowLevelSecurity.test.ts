@@ -58,11 +58,11 @@ describe('row level security', () => {
   })
 
   describe('anonymous users', () => {
-    it.each([...CATALOG_TABLES, 'book_statuses'])('read no rows from %s', async (table) => {
+    it.each([...CATALOG_TABLES, 'book_statuses'])('are refused when reading %s', async (table) => {
       const { data, error } = await publishableClient().from(table).select()
 
-      expect(error).toBeNull()
-      expect(data).toEqual([])
+      expect(error?.code).toBe('42501')
+      expect(data).toBeNull()
     })
 
     it('cannot create a status', async () => {
@@ -72,6 +72,26 @@ describe('row level security', () => {
 
       expect(error?.code).toBe('42501')
       expect(await countRows('book_statuses')).toBe(1)
+    })
+  })
+
+  describe('table privileges', () => {
+    // Hosted projects may not grant API roles anything on new tables, so migrations grant exactly what the app needs.
+    it('grants the API roles only what the app needs', async () => {
+      const grants = await sql<{ grantee: string; table_name: string; privileges: string }>(
+        `select grantee, table_name, string_agg(privilege_type, ',' order by privilege_type) as privileges
+           from information_schema.role_table_grants
+          where table_schema = 'public' and grantee in ('anon', 'authenticated')
+          group by grantee, table_name
+          order by grantee, table_name`,
+      )
+
+      expect(grants).toEqual([
+        { grantee: 'authenticated', table_name: 'book_statuses', privileges: 'DELETE,INSERT,SELECT,UPDATE' },
+        { grantee: 'authenticated', table_name: 'books', privileges: 'SELECT' },
+        { grantee: 'authenticated', table_name: 'list_entries', privileges: 'SELECT' },
+        { grantee: 'authenticated', table_name: 'lists', privileges: 'SELECT' },
+      ])
     })
   })
 
