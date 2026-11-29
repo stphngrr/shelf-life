@@ -4,9 +4,9 @@
 import { randomUUID } from 'node:crypto'
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
 import pg from 'pg'
+import { isLocalDatabaseUrl } from '../../scripts/catalog/databaseConnection.ts'
 import type { Database } from '../../src/types/database.ts'
 
-const LOCAL_DATABASE_HOSTS = ['127.0.0.1', 'localhost']
 const TEST_USER_PASSWORD = 'integration-test-password'
 
 function requireEnv(name: string): string {
@@ -37,9 +37,8 @@ export function publishableClient(): SupabaseClient {
 
 /** Throws unless the URL points at a local database, so resets can never touch production. */
 export function assertLocalDatabaseUrl(url: string): void {
-  const host = new URL(url).hostname
-  if (!LOCAL_DATABASE_HOSTS.includes(host)) {
-    throw new Error(`Refusing to use non-local database host "${host}"`)
+  if (!isLocalDatabaseUrl(url)) {
+    throw new Error(`Refusing to use non-local database host "${new URL(url).hostname}"`)
   }
 }
 

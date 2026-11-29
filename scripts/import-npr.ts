@@ -2,6 +2,7 @@
 // ABOUTME: Usage: node scripts/import-npr.ts [--source <shelf.json URL>]; requires SUPABASE_DB_URL.
 
 import pg from 'pg'
+import { databaseClientConfig } from './catalog/databaseConnection.ts'
 import { importCatalogEntries } from './catalog/importEntries.ts'
 import { normalizeShelf } from './npr/normalize.ts'
 import { parseShelf } from './npr/parseShelf.ts'
@@ -59,7 +60,7 @@ async function main(): Promise<void> {
   const records = parseShelf(await fetchShelf(source))
   const { entries, warnings } = normalizeShelf(records)
 
-  const db = new pg.Client({ connectionString: databaseUrl })
+  const db = new pg.Client(databaseClientConfig(databaseUrl))
   await db.connect()
   let summary
   try {
