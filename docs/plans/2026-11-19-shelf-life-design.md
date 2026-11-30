@@ -225,6 +225,11 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
   Schema impact: new `book_status` enum value; new nullable format column on
   `book_statuses` (or on a reads table if rereads land first).
 - **Per-book notes** — free-form personal notes on each book.
+- **Status styling** — color-code books by status in the grid and list:
+  grey out dismissed and read books, each in a distinct style, and visually
+  mark books on hold in Libby/library once that status exists.
+- **NOT tags** — exclude books with chosen tags (e.g. everything except
+  "kids' books"), alongside the All/Any tag match.
 - **Stats** — graphs/charts of what's been read: types of books (tags),
   reading over time, etc. Relies on `date_read` and tags; SQL views are the
   likely backing.
