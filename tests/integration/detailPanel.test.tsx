@@ -96,6 +96,62 @@ describe('detail panel', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  describe('browser history', () => {
+    async function chooseYear2025(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(within(screen.getByRole('group', { name: 'Years' })).getByRole('button', { name: '2025' }))
+      await waitFor(() => expect(window.location.hash).toBe('#years=2025'))
+    }
+
+    async function openBaldwinFrom2025() {
+      const { client, userId } = await signedInAppClient()
+      const { wrapper: Wrapper } = createAppWrapper(client)
+      render(<BrowsePage userId={userId} />, { wrapper: Wrapper })
+      await screen.findByRole('status')
+      const user = userEvent.setup()
+      await chooseYear2025(user)
+      const yearCount = screen.getByRole('status').textContent
+      const card = within(screen.getByRole('article', { name: 'Baldwin: A Love Story' }))
+      await user.click(card.getByRole('button', { name: 'Baldwin: A Love Story' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Baldwin: A Love Story' })
+      return { user, dialog: within(dialog), yearCount }
+    }
+
+    it('closes the panel when the browser goes back, keeping the filters', async () => {
+      const { yearCount } = await openBaldwinFrom2025()
+
+      window.history.back()
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      expect(window.location.hash).toBe('#years=2025')
+      expect(screen.getByRole('status')).toHaveTextContent(yearCount!)
+    })
+
+    it.each([
+      ['the close button', (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'Close' }))],
+      ['the Escape key', (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Escape}')],
+    ])('leaves no history entry behind when closed with %s', async (_, close) => {
+      const { user } = await openBaldwinFrom2025()
+      await close(user)
+      expect(screen.queryByRole('dialog')).toBeNull()
+      await waitFor(() => expect(window.history.state?.shelfLifeOpenEntry).toBeUndefined())
+
+      window.history.back()
+
+      await waitFor(() => expect(window.location.hash).toBe(''))
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('reopens the panel when the browser goes forward again', async () => {
+      await openBaldwinFrom2025()
+      window.history.back()
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+      window.history.forward()
+
+      expect(await screen.findByRole('dialog', { name: 'Baldwin: A Love Story' })).toBeInTheDocument()
+    })
+  })
+
   it('closes with the Escape key', async () => {
     const { user } = await openBaldwin()
 

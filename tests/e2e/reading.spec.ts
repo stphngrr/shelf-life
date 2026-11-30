@@ -68,6 +68,21 @@ test('records a book as read with a date and a rating', async ({ page }) => {
   await expect(reopened.getByLabel('Rating')).toHaveValue('15')
 })
 
+test('closes a book’s details with the back button, keeping the filters', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('group', { name: 'Years' }).getByRole('button', { name: '2025' }).click()
+  await expect(page).toHaveURL(/#years=2025$/)
+  const yearCount = await page.getByRole('status').textContent()
+  await page.getByRole('article', { name: 'Baldwin: A Love Story' }).getByRole('button', { name: 'Baldwin: A Love Story' }).click()
+  await expect(page.getByRole('dialog', { name: 'Baldwin: A Love Story' })).toBeVisible()
+
+  await page.goBack()
+
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page).toHaveURL(/#years=2025$/)
+  await expect(page.getByRole('status')).toHaveText(yearCount!)
+})
+
 test('hides dismissed books until the Dismissed filter is on', async ({ page }) => {
   await signIn(page)
 

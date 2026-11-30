@@ -1,7 +1,7 @@
 // ABOUTME: The signed-in browsing page: filters the catalog and shows matching books to mark.
 // ABOUTME: Filters live in the URL hash; books and statuses come from useBooks; marks save optimistically.
 
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { catalogFacets } from '../lib/facets.ts'
 import { filterBooks } from '../lib/filters.ts'
 import { sortBooks } from '../lib/sortBooks.ts'
@@ -14,6 +14,7 @@ import { DetailPanel } from './DetailPanel.tsx'
 import { FilterBar } from './FilterBar.tsx'
 import { useBooks, type BrowseBook } from './useBooks.ts'
 import { useFilters } from './useFilters.ts'
+import { useOpenEntry } from './useOpenEntry.ts'
 import { useSetBookStatus } from './useSetBookStatus.ts'
 import { useViewMode } from './useViewMode.ts'
 import { ViewToggle } from './ViewToggle.tsx'
@@ -27,8 +28,7 @@ export function BrowsePage({ userId }: { userId: string }) {
   const { setStatus, errorMessage, dismissError } = useSetBookStatus(userId)
   const [viewMode, setViewMode] = useViewMode()
   const BookView = viewMode === 'list' ? BookList : BookGrid
-  const [openEntryId, setOpenEntryId] = useState<string | null>(null)
-  const closePanel = useCallback(() => setOpenEntryId(null), [])
+  const [openEntryId, openPanel, closePanel] = useOpenEntry()
   // Taken from all books, not just matching ones, so the panel stays open if a change filters it out.
   const openBook = books.books.find((book) => book.entryId === openEntryId)
 
@@ -87,7 +87,7 @@ export function BrowsePage({ userId }: { userId: string }) {
         <BookView
           books={matching.slice(0, shownCount)}
           onToggleStatus={handleToggleStatus}
-          onOpen={(book) => setOpenEntryId(book.entryId)}
+          onOpen={(book) => openPanel(book.entryId)}
         />
         {remaining > 0 && (
           <button
