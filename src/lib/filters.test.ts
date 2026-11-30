@@ -1,8 +1,9 @@
 // ABOUTME: Tests for matching books against the browse filters: years, tags, status, and search.
-// ABOUTME: Years combine with OR, tags with AND unless set to match any; search spans all years.
+// ABOUTME: Years combine with OR, tags with AND unless set to match any, excluded tags never; search spans all years.
 
 import type { BookStatus } from '../types/catalog.ts'
 import {
+  cycleTag,
   DEFAULT_FILTERS,
   filterBooks,
   isStatusIncluded,
@@ -35,6 +36,7 @@ describe('DEFAULT_FILTERS', () => {
       years: [],
       tags: [],
       tagMatch: 'all',
+      excludedTags: [],
       statuses: ['unmarked', 'want_to_read', 'read'],
       search: '',
     })
@@ -90,6 +92,57 @@ describe('tag filter', () => {
       expect(matchesFilters(mystery, filters({ ...anyTag, years: [2013] }))).toBe(false)
       expect(matchesFilters(book({ ...mystery, status: 'dismissed' }), filters({ ...anyTag }))).toBe(false)
     })
+  })
+})
+
+describe('excluded tags', () => {
+  const kidsBook = book({ tags: ['fiction', 'kids’ books'] })
+
+  it('rejects a book with an excluded tag', () => {
+    expect(matchesFilters(kidsBook, filters({ excludedTags: ['kids’ books'] }))).toBe(false)
+  })
+
+  it('keeps a book with none of the excluded tags', () => {
+    expect(matchesFilters(kidsBook, filters({ excludedTags: ['poetry', 'nonfiction'] }))).toBe(true)
+  })
+
+  it('rejects a book with an excluded tag even when it has every included tag', () => {
+    expect(matchesFilters(kidsBook, filters({ tags: ['fiction'], excludedTags: ['kids’ books'] }))).toBe(false)
+  })
+
+  it('rejects a book with an excluded tag when matching any included tag', () => {
+    const anyOf = { tags: ['fiction', 'poetry'], tagMatch: 'any' } as Partial<Filters>
+    expect(matchesFilters(kidsBook, filters({ ...anyOf, excludedTags: ['kids’ books'] }))).toBe(false)
+    expect(matchesFilters(book({ tags: ['poetry'] }), filters({ ...anyOf, excludedTags: ['kids’ books'] }))).toBe(true)
+  })
+
+  it('applies to search results too', () => {
+    const baldwin = book({ title: 'Baldwin: A Love Story', tags: ['biography & memoir'] })
+    expect(matchesFilters(baldwin, filters({ search: 'baldwin', excludedTags: ['biography & memoir'] }))).toBe(false)
+  })
+})
+
+describe('cycleTag', () => {
+  it('includes a tag that is off', () => {
+    expect(cycleTag(filters({ tags: ['poetry'] }), 'fiction')).toEqual(filters({ tags: ['poetry', 'fiction'] }))
+  })
+
+  it('excludes a tag that is included', () => {
+    expect(cycleTag(filters({ tags: ['poetry', 'fiction'] }), 'fiction')).toEqual(
+      filters({ tags: ['poetry'], excludedTags: ['fiction'] }),
+    )
+  })
+
+  it('turns off a tag that is excluded', () => {
+    expect(cycleTag(filters({ excludedTags: ['fiction', 'poetry'] }), 'fiction')).toEqual(
+      filters({ excludedTags: ['poetry'] }),
+    )
+  })
+
+  it('leaves the other filters alone', () => {
+    const before = filters({ years: [2024], tagMatch: 'any', statuses: ['read'], search: 'x' })
+
+    expect(cycleTag(before, 'fiction')).toEqual({ ...before, tags: ['fiction'] })
   })
 })
 

@@ -1,5 +1,5 @@
 // ABOUTME: Decides which books match the browse filters: years, tags, status, and text search.
-// ABOUTME: Years combine with OR, tags with AND or OR as chosen; search spans all years but respects tags and status.
+// ABOUTME: Years combine with OR, tags with AND or OR as chosen, excluded tags never; search respects tags and status.
 
 import type { BookStatus, CatalogItem, StatusRecord } from '../types/catalog.ts'
 
@@ -17,6 +17,8 @@ export interface Filters {
   /** Selected tags; a book must have every one, or any one when `tagMatch` is "any". */
   tags: string[]
   tagMatch: TagMatch
+  /** Excluded tags; a book with any of them never matches. A tag is never both included and excluded. */
+  excludedTags: string[]
   /** Selected statuses; empty means all statuses. */
   statuses: StatusFilter[]
   search: string
@@ -26,6 +28,7 @@ export const DEFAULT_FILTERS: Filters = {
   years: [],
   tags: [],
   tagMatch: 'all',
+  excludedTags: [],
   statuses: ['unmarked', 'want_to_read', 'read'],
   search: '',
 }
@@ -59,10 +62,22 @@ export function matchesFilters(book: FilterableBook, filters: Filters): boolean 
   return isStatusIncluded(filters.statuses, book.status?.status ?? 'unmarked')
 }
 
-function matchesTags(bookTags: string[], { tags, tagMatch }: Filters): boolean {
-  if (tags.length === 0) return true
+function matchesTags(bookTags: string[], { tags, tagMatch, excludedTags }: Filters): boolean {
   const hasTag = (tag: string) => bookTags.includes(tag)
+  if (excludedTags.some(hasTag)) return false
+  if (tags.length === 0) return true
   return tagMatch === 'any' ? tags.some(hasTag) : tags.every(hasTag)
+}
+
+/** Moves a tag one step along off → included → excluded → off. */
+export function cycleTag(filters: Filters, tag: string): Filters {
+  if (filters.tags.includes(tag)) {
+    return { ...filters, tags: filters.tags.filter((t) => t !== tag), excludedTags: [...filters.excludedTags, tag] }
+  }
+  if (filters.excludedTags.includes(tag)) {
+    return { ...filters, excludedTags: filters.excludedTags.filter((t) => t !== tag) }
+  }
+  return { ...filters, tags: [...filters.tags, tag] }
 }
 
 /** Whether books with this status are shown; an empty selection shows every status. */

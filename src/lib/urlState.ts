@@ -38,6 +38,9 @@ export function filtersToHash(filters: Filters): string {
   if (canonicalTagMatch(filters.tagMatch, filters.tags) === 'any') {
     params.set('tagMatch', 'any')
   }
+  if (filters.excludedTags.length > 0) {
+    params.set('notTags', joinList([...new Set(filters.excludedTags)].sort()))
+  }
   if (!isDefaultStatuses(filters.statuses)) {
     params.set('status', joinList(canonicalStatuses(filters.statuses)))
   }
@@ -55,11 +58,16 @@ export function filtersFromHash(hash: string): Filters {
   const tags = params.get('tags')
   const status = params.get('status')
   const tagList = tags === null ? DEFAULT_FILTERS.tags : splitList(tags)
+  const notTags = params.get('notTags')
+  // A tag is never both included and excluded; if a hand-edited link says so, include wins.
+  const excludedTags =
+    notTags === null ? DEFAULT_FILTERS.excludedTags : splitList(notTags).filter((tag) => !tagList.includes(tag))
 
   return {
     years: years === null ? DEFAULT_FILTERS.years : splitList(years).filter((y) => /^\d+$/.test(y)).map(Number),
     tags: tagList,
     tagMatch: canonicalTagMatch(params.get('tagMatch') === 'any' ? 'any' : 'all', tagList),
+    excludedTags,
     statuses:
       status === null
         ? DEFAULT_FILTERS.statuses

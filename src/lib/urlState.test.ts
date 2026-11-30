@@ -1,5 +1,5 @@
 // ABOUTME: Tests for storing browse filters in the URL hash and reading them back.
-// ABOUTME: Covers defaults, round trips with awkward tag names, tag matching, canonical ordering, and bad input.
+// ABOUTME: Covers defaults, round trips with awkward tag names, tag matching, excluded tags, ordering, and bad input.
 
 import { DEFAULT_FILTERS, type Filters } from './filters.ts'
 import { filtersFromHash, filtersToHash } from './urlState.ts'
@@ -13,12 +13,21 @@ describe('filtersToHash', () => {
     expect(filtersToHash(DEFAULT_FILTERS)).toBe('')
   })
 
-  it('writes years, tags, tag matching, status, and search in a fixed order', () => {
+  it('writes years, tags, tag matching, excluded tags, status, and search in a fixed order', () => {
     expect(
       filtersToHash(
-        filters({ years: [2024, 2023], tags: ['poetry', 'fiction'], tagMatch: 'any', statuses: ['read'], search: 'baldwin' }),
+        filters({
+          years: [2024, 2023],
+          tags: ['poetry', 'fiction'],
+          tagMatch: 'any',
+          excludedTags: ['rather long', 'kids’ books'],
+          statuses: ['read'],
+          search: 'baldwin',
+        }),
       ),
-    ).toBe('#years=2023%7C2024&tags=fiction%7Cpoetry&tagMatch=any&status=read&q=baldwin')
+    ).toBe(
+      '#years=2023%7C2024&tags=fiction%7Cpoetry&tagMatch=any&notTags=kids%E2%80%99+books%7Crather+long&status=read&q=baldwin',
+    )
   })
 
   it('omits tag matching when it is the default, matching all tags', () => {
@@ -41,8 +50,8 @@ describe('filtersToHash', () => {
   })
 
   it('writes the same hash regardless of selection order or duplicates', () => {
-    const a = filters({ years: [2025, 2023, 2025], tags: ['b', 'a'], statuses: ['read', 'unmarked'] })
-    const b = filters({ years: [2023, 2025], tags: ['a', 'b'], statuses: ['unmarked', 'read'] })
+    const a = filters({ years: [2025, 2023, 2025], tags: ['b', 'a'], excludedTags: ['d', 'c', 'd'], statuses: ['read', 'unmarked'] })
+    const b = filters({ years: [2023, 2025], tags: ['a', 'b'], excludedTags: ['c', 'd'], statuses: ['unmarked', 'read'] })
 
     expect(filtersToHash(a)).toBe(filtersToHash(b))
   })
@@ -76,6 +85,22 @@ describe('filtersFromHash', () => {
 
   it('ignores an unknown tag matching value', () => {
     expect(filtersFromHash('#tags=fiction%7Cpoetry&tagMatch=some').tagMatch).toBe('all')
+  })
+
+  it('round-trips excluded tags with awkward names', () => {
+    const original = filters({ tags: ['fiction'], excludedTags: ['kids’ books', 'sci fi, fantasy & speculative fiction'] })
+
+    expect(filtersFromHash(filtersToHash(original))).toEqual(original)
+  })
+
+  it('includes a tag listed as both included and excluded', () => {
+    expect(filtersFromHash('#tags=fiction&notTags=fiction%7Cpoetry')).toEqual(
+      filters({ tags: ['fiction'], excludedTags: ['poetry'] }),
+    )
+  })
+
+  it('ignores empty excluded tags', () => {
+    expect(filtersFromHash('#notTags=%7Cpoetry%7C').excludedTags).toEqual(['poetry'])
   })
 
   it('round-trips an empty status list', () => {
