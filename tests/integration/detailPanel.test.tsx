@@ -38,6 +38,14 @@ async function storedStatus(title: string) {
   return rows[0] ?? null
 }
 
+async function storedNote(title: string): Promise<string | null> {
+  const rows = await sql<{ note: string }>(
+    `select n.note from public.book_notes n join public.books b on b.id = n.book_id where b.title = $1`,
+    [title],
+  )
+  return rows[0]?.note ?? null
+}
+
 describe('detail panel', () => {
   beforeEach(async () => {
     window.history.replaceState(null, '', '/')
@@ -94,6 +102,86 @@ describe('detail panel', () => {
     await user.click(dialog.getByRole('button', { name: 'Close' }))
 
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  describe('notes', () => {
+    function noteMarker(title: string) {
+      return within(screen.getByRole('article', { name: title })).queryByRole('img', { name: 'Has a note' })
+    }
+
+    it('saves a note a moment after typing stops', async () => {
+      const { user, dialog } = await openBaldwin()
+
+      await user.type(await dialog.findByLabelText('Notes'), 'Mom recommended this.')
+
+      await waitFor(async () => expect(await storedNote('Baldwin: A Love Story')).toBe('Mom recommended this.'))
+      await waitFor(() => expect(dialog.getByTestId('note-save-state')).toHaveTextContent('Saved'))
+    })
+
+    it('saves a note right away when the panel closes', async () => {
+      const { user, dialog } = await openBaldwin()
+      await user.type(await dialog.findByLabelText('Notes'), 'Library has the audiobook.')
+
+      await user.click(dialog.getByRole('button', { name: 'Close' }))
+
+      // Well inside the pause before an autosave, so only closing could have saved it.
+      await waitFor(async () => expect(await storedNote('Baldwin: A Love Story')).toBe('Library has the audiobook.'), {
+        timeout: 500,
+      })
+      await waitFor(() => expect(noteMarker('Baldwin: A Love Story')).not.toBeNull())
+    })
+
+    it('shows the saved note when the book is opened again', async () => {
+      const { user, dialog } = await openBaldwin()
+      await user.type(await dialog.findByLabelText('Notes'), 'Reread the last chapter.')
+      await user.click(dialog.getByRole('button', { name: 'Close' }))
+      await waitFor(() => expect(noteMarker('Baldwin: A Love Story')).not.toBeNull())
+
+      await user.click(
+        within(screen.getByRole('article', { name: 'Baldwin: A Love Story' })).getByRole('button', {
+          name: 'Baldwin: A Love Story',
+        }),
+      )
+
+      expect(within(await screen.findByRole('dialog')).getByLabelText('Notes')).toHaveValue('Reread the last chapter.')
+    })
+
+    it('deletes the note when its text is cleared', async () => {
+      const { user, dialog } = await openBaldwin()
+      await user.type(await dialog.findByLabelText('Notes'), 'Temporary')
+      await waitFor(async () => expect(await storedNote('Baldwin: A Love Story')).toBe('Temporary'))
+
+      await user.clear(dialog.getByLabelText('Notes'))
+
+      await waitFor(async () => expect(await storedNote('Baldwin: A Love Story')).toBeNull())
+      await waitFor(() => expect(noteMarker('Baldwin: A Love Story')).toBeNull())
+    })
+
+    it('keeps the typed text and explains when a save fails, logging the error', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+      await sql(`create function public.reject_notes() returns trigger language plpgsql as
+                 $$ begin raise exception 'notes are read-only in this test'; end $$`)
+      await sql('create trigger reject_notes before insert or update on public.book_notes for each row execute function public.reject_notes()')
+      try {
+        const { user, dialog } = await openBaldwin()
+
+        await user.type(await dialog.findByLabelText('Notes'), 'Will not save')
+
+        await waitFor(() =>
+          expect(dialog.getByTestId('note-save-state')).toHaveTextContent(
+            'Could not save your note: notes are read-only in this test',
+          ),
+        )
+        expect(dialog.getByLabelText('Notes')).toHaveValue('Will not save')
+        expect(consoleError).toHaveBeenCalledWith(
+          'Could not save note',
+          expect.objectContaining({ message: 'notes are read-only in this test' }),
+        )
+      } finally {
+        await sql('drop trigger reject_notes on public.book_notes')
+        await sql('drop function public.reject_notes()')
+      }
+    })
   })
 
   describe('browser history', () => {
@@ -224,7 +312,7 @@ describe('detail panel', () => {
       }
       const { wrapper: Wrapper } = createAppWrapper(appClient(pausedUrl))
 
-      render(<DetailPanel book={book} onClose={() => {}} onToggleStatus={() => {}} onUpdateReadDetails={() => {}} />, {
+      render(<DetailPanel userId="some-user" book={book} onClose={() => {}} onToggleStatus={() => {}} onUpdateReadDetails={() => {}} />, {
         wrapper: Wrapper,
       })
 

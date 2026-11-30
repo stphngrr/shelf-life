@@ -134,6 +134,21 @@ test('keeps every quick-mark button inside its card', async ({ page }) => {
   }
 })
 
+test('keeps a note across a reload, marks the book, and finds it by the note', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('article', { name: 'Baldwin: A Love Story' }).getByRole('button', { name: 'Baldwin: A Love Story' }).click()
+  const panel = page.getByRole('dialog', { name: 'Baldwin: A Love Story' })
+  await panel.getByLabel('Notes').fill('Mom recommended this one.')
+  await expect(panel.getByTestId('note-save-state')).toHaveText('Saved')
+
+  await page.reload()
+
+  await expect(page.getByRole('article', { name: 'Baldwin: A Love Story' }).getByRole('img', { name: 'Has a note' })).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Search titles, authors, and notes' }).fill('mom recommended')
+  await expect(page.getByRole('status')).toHaveText('1 book')
+  await expect(page.getByRole('article', { name: 'Baldwin: A Love Story' })).toBeVisible()
+})
+
 test('hides dismissed books until the Dismissed filter is on', async ({ page }) => {
   await signIn(page)
 
@@ -153,7 +168,7 @@ test('hides dismissed books until the Dismissed filter is on', async ({ page }) 
 test('finds a book by searching for its author without accents', async ({ page }) => {
   await signIn(page)
 
-  await page.getByRole('searchbox', { name: 'Search titles and authors' }).fill('canas')
+  await page.getByRole('searchbox', { name: 'Search titles, authors, and notes' }).fill('canas')
 
   await expect(page.getByRole('status')).toHaveText('1 book')
   await expect(page.getByRole('article', { name: 'The Hacienda' })).toBeVisible()

@@ -3,6 +3,7 @@
 
 import type { BookViewProps } from './BookGrid.tsx'
 import { BookCover } from './BookCover.tsx'
+import { NoteMarker } from './NoteMarker.tsx'
 import { QuickMarkButtons } from './QuickMarkButtons.tsx'
 import { StatusBadge } from './StatusBadge.tsx'
 import { STATUS_COVER_CLASSES, STATUS_COVER_FRAME_CLASSES, STATUS_TEXT_CLASSES } from './statusStyles.ts'
@@ -33,7 +34,10 @@ export function BookList({ books, onToggleStatus, onOpen }: BookViewProps) {
                 <span>{book.year}</span>
                 <span className="truncate">{book.tags.join(' · ')}</span>
               </p>
-              <StatusBadge status={book.status} />
+              <div className="flex items-center gap-2">
+                <StatusBadge status={book.status} />
+                <NoteMarker note={book.note} />
+              </div>
             </div>
             {/* Below the title on phones, beside it on wider screens. */}
             <div className="w-full sm:w-64 sm:shrink-0">

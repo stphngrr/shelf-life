@@ -3,6 +3,7 @@
 
 import type { BookStatus } from '../types/catalog.ts'
 import { BookCover } from './BookCover.tsx'
+import { NoteMarker } from './NoteMarker.tsx'
 import { QuickMarkButtons } from './QuickMarkButtons.tsx'
 import { StatusBadge } from './StatusBadge.tsx'
 import { STATUS_COVER_CLASSES, STATUS_COVER_FRAME_CLASSES, STATUS_TEXT_CLASSES } from './statusStyles.ts'
@@ -28,7 +29,10 @@ export function BookGrid({ books, onToggleStatus, onOpen }: BookViewProps) {
               <span className={`line-clamp-2 text-sm font-semibold ${STATUS_TEXT_CLASSES}`}>{book.title}</span>
             </button>
             <p className={`line-clamp-1 text-xs text-gray-600 ${STATUS_TEXT_CLASSES}`}>{book.author}</p>
-            <StatusBadge status={book.status} />
+            <div className="flex items-center gap-2">
+              <StatusBadge status={book.status} />
+              <NoteMarker note={book.note} />
+            </div>
             <div className="mt-auto">
               <QuickMarkButtons current={book.status?.status ?? null} onToggle={(status) => onToggleStatus(book, status)} />
             </div>

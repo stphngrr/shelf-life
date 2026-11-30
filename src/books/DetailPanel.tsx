@@ -6,17 +6,19 @@ import { describeRequestError } from '../lib/backendMessages.ts'
 import type { ReadDetails } from '../lib/statusTransitions.ts'
 import type { BookStatus } from '../types/catalog.ts'
 import { BookDetails } from './BookDetails.tsx'
+import { NoteEditor } from './NoteEditor.tsx'
 import type { BrowseBook } from './useBooks.ts'
 import { useEntryDetail } from './useEntryDetail.ts'
 
 interface DetailPanelProps {
+  userId: string
   book: BrowseBook
   onClose: () => void
   onToggleStatus: (book: BrowseBook, status: BookStatus) => void
   onUpdateReadDetails: (book: BrowseBook, details: ReadDetails) => void
 }
 
-export function DetailPanel({ book, onClose, onToggleStatus, onUpdateReadDetails }: DetailPanelProps) {
+export function DetailPanel({ userId, book, onClose, onToggleStatus, onUpdateReadDetails }: DetailPanelProps) {
   const detail = useEntryDetail(book.entryId)
   const closeButton = useRef<HTMLButtonElement>(null)
 
@@ -55,6 +57,7 @@ export function DetailPanel({ book, onClose, onToggleStatus, onUpdateReadDetails
             detail={detail.data}
             onToggleStatus={onToggleStatus}
             onUpdateReadDetails={onUpdateReadDetails}
+            notes={<NoteEditor key={book.bookId} userId={userId} book={book} />}
           />
         ) : detail.error ? (
           <p role="alert" className="text-red-700">

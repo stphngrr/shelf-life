@@ -101,6 +101,7 @@ export function BrowsePage({ userId }: { userId: string }) {
       </div>
       {openBook && (
         <DetailPanel
+          userId={userId}
           book={openBook}
           onClose={closePanel}
           onToggleStatus={handleToggleStatus}

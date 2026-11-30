@@ -104,7 +104,7 @@ describe('FilterBar', () => {
   it('searches as the reader types, replacing the history entry rather than adding one per keystroke', async () => {
     const { onChange, user } = renderBar()
 
-    await user.type(screen.getByRole('searchbox', { name: 'Search titles and authors' }), 'b')
+    await user.type(screen.getByRole('searchbox', { name: 'Search titles, authors, and notes' }), 'b')
 
     expect(onChange).toHaveBeenCalledWith(filters({ search: 'b' }), { replace: true })
   })

@@ -135,8 +135,8 @@ export function FilterBar({ filters, years, tags, resultCount, onChange, actions
       <div className="flex flex-col gap-1">
         <input
           type="search"
-          aria-label="Search titles and authors"
-          placeholder="Search titles and authors"
+          aria-label="Search titles, authors, and notes"
+          placeholder="Search titles, authors, and notes"
           value={filters.search}
           onChange={(event) => onChange({ ...filters, search: event.target.value }, { replace: true })}
           className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-gray-900 focus:outline-none"

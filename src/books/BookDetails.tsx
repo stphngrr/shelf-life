@@ -1,8 +1,8 @@
-// ABOUTME: A book's full details: metadata, NPR's blurb, outside links, status, and read details.
+// ABOUTME: A book's full details: metadata, NPR's blurb, outside links, status, read details, and notes.
 // ABOUTME: Presentational: reports status and read-detail changes to its parent; sanitizes the blurb HTML.
 
 import DOMPurify from 'dompurify'
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { EntryDetail } from '../data/catalog.ts'
 import { formatStars } from '../lib/rating.ts'
 import { READ_FORMAT_LABELS } from '../lib/statusLabels.ts'
@@ -18,6 +18,8 @@ interface BookDetailsProps {
   detail: EntryDetail
   onToggleStatus: (book: BrowseBook, status: BookStatus) => void
   onUpdateReadDetails: (book: BrowseBook, details: ReadDetails) => void
+  /** The reader's note editor, shown under the status controls. */
+  notes?: ReactNode
 }
 
 const SITE_LINKS: { key: Exclude<keyof ExternalLinks, 'stories'>; label: string }[] = [
@@ -100,7 +102,7 @@ function ReadDetailsForm({ book, onUpdate }: { book: BrowseBook; onUpdate: (deta
   )
 }
 
-export function BookDetails({ book, detail, onToggleStatus, onUpdateReadDetails }: BookDetailsProps) {
+export function BookDetails({ book, detail, onToggleStatus, onUpdateReadDetails, notes }: BookDetailsProps) {
   const links = detail.externalLinks
   const siteLinks = SITE_LINKS.filter(({ key }) => links[key])
 
@@ -124,6 +126,7 @@ export function BookDetails({ book, detail, onToggleStatus, onUpdateReadDetails 
         {book.status?.status === 'read' && (
           <ReadDetailsForm book={book} onUpdate={(details) => onUpdateReadDetails(book, details)} />
         )}
+        {notes}
       </div>
 
       {detail.reviewers.length > 0 && (
