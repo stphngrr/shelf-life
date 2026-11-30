@@ -12,5 +12,14 @@ export function describeRequestError(error: unknown, action: string): string {
   if (error instanceof BackendUnavailableError) {
     return error.reason === 'paused' ? PAUSED_MESSAGE : UNREACHABLE_MESSAGE
   }
-  return `Could not ${action}: ${error instanceof Error ? error.message : String(error)}`
+  return `Could not ${action}: ${errorText(error)}`
+}
+
+/** Supabase query errors are plain objects with a message, not Error instances. */
+function errorText(error: unknown): string {
+  if (error instanceof Error) return error.message
+  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
+    return error.message
+  }
+  return String(error)
 }

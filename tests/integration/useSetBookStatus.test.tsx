@@ -82,7 +82,9 @@ describe('useSetBookStatus', () => {
 
     act(() => result.current.setter.setStatus(firstBookId, { kind: 'save', record: invalidRecord }))
 
-    await waitFor(() => expect(result.current.setter.errorMessage).toMatch(/^Could not save your change: /))
+    await waitFor(() =>
+      expect(result.current.setter.errorMessage).toMatch(/^Could not save your change: .*read_details_only_when_read/),
+    )
     expect(statusOf(result.current.books, firstBookId)).toBeNull()
     expect(seen).toContain('want_to_read')
     expect(seen.at(-1)).toBeNull()
