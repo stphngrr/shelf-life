@@ -19,6 +19,7 @@ function book(overrides: Partial<BrowseBook> = {}): BrowseBook {
     coverUrl: 'https://example.com/hacienda.jpg',
     removedFromSource: false,
     status: null,
+    note: null,
     ...overrides,
   }
 }

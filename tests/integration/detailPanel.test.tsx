@@ -220,6 +220,7 @@ describe('detail panel', () => {
         coverUrl: null,
         removedFromSource: false,
         status: null,
+        note: null,
       }
       const { wrapper: Wrapper } = createAppWrapper(appClient(pausedUrl))
 

@@ -36,6 +36,8 @@ export const DEFAULT_FILTERS: Filters = {
 export type FilterableBook = Pick<CatalogItem, 'title' | 'author' | 'year' | 'tags'> & {
   /** The reader's status for the book, or null when unmarked. */
   status: Pick<StatusRecord, 'status'> | null
+  /** The reader's note on the book, or null when there is none; search looks in it too. */
+  note: string | null
 }
 
 /** Lowercases and strips accents so "Cañas" and "canas" compare equal. */
@@ -51,7 +53,7 @@ export function matchesFilters(book: FilterableBook, filters: Filters): boolean 
   const words = searchWords(filters.search)
 
   if (words.length > 0) {
-    const haystack = foldForSearch(`${book.title} ${book.author}`)
+    const haystack = foldForSearch(`${book.title} ${book.author} ${book.note ?? ''}`)
     if (!words.every((word) => haystack.includes(word))) return false
   } else if (filters.years.length > 0 && !filters.years.includes(book.year)) {
     return false

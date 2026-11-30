@@ -21,6 +21,7 @@ function book({ status = null, ...overrides }: BookOverrides = {}): FilterableBo
     author: 'An Author',
     year: 2024,
     tags: ['fiction'],
+    note: null,
     ...overrides,
     status: status ? { status } : null,
   }
@@ -176,6 +177,14 @@ describe('search', () => {
 
   it('matches a partial word', () => {
     expect(matchesFilters(baldwin, filters({ search: 'bald' }))).toBe(true)
+  })
+
+  it('matches the reader’s note, ignoring case and accents', () => {
+    const noted = book({ title: 'Baldwin: A Love Story', author: 'Nicholas Boggs', note: 'Mamá recommended it at BOOK CLUB' })
+
+    expect(matchesFilters(noted, filters({ search: 'mama club' }))).toBe(true)
+    expect(matchesFilters(noted, filters({ search: 'baldwin mama' }))).toBe(true)
+    expect(matchesFilters(baldwin, filters({ search: 'mama' }))).toBe(false)
   })
 
   it('requires every word, across title and author', () => {

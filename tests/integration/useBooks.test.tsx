@@ -1,4 +1,4 @@
-// ABOUTME: Integration tests for loading the catalog merged with the reader's statuses.
+// ABOUTME: Integration tests for loading the catalog merged with the reader's statuses and notes.
 // ABOUTME: Renders the hook against the local Supabase stack as a signed-in reader.
 // @vitest-environment jsdom
 
@@ -7,6 +7,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { useBooks } from '../../src/books/useBooks.ts'
 import { createAppSupabaseClient } from '../../src/data/supabaseClient.ts'
+import { saveNote } from '../../src/data/notes.ts'
 import { applyStatusChange } from '../../src/data/statuses.ts'
 import { fixtureEntries, runImport } from './catalogFixtures.ts'
 import { createAppWrapper } from './queryWrapper.tsx'
@@ -41,6 +42,19 @@ describe('useBooks', () => {
       status: { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15 },
     })
     expect(result.current.books.filter((book) => book.status === null)).toHaveLength(25)
+  })
+
+  it('attaches the reader’s note to each book that has one, marked or not', async () => {
+    const { user, client } = await createTestUser()
+    const notedBookId = await bookIdFor('2025:31')
+    await saveNote(client, user.id, notedBookId, 'Mom recommended this.')
+
+    const { result } = renderHook(() => useBooks(user.id), createAppWrapper(client))
+
+    await waitFor(() => expect(result.current.state).toBe('ready'))
+    const noted = result.current.books.find((book) => book.bookId === notedBookId)
+    expect(noted).toMatchObject({ status: null, note: 'Mom recommended this.' })
+    expect(result.current.books.filter((book) => book.note === null)).toHaveLength(25)
   })
 
   it('reports loading before the data arrives', async () => {
