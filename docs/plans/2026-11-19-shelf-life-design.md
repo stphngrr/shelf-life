@@ -7,8 +7,9 @@ Status: Approved (design walkthrough with Stephanie)
 
 shelf-life is a private, single-user web app for tracking books from NPR's
 Books We Love lists (https://apps.npr.org/best-books/). Each book can be
-marked **Want to read**, **Read** (optional date read, optional 0–5 rating in
-quarter steps), or **Dismissed**, or left unmarked. Data persists in a hosted
+marked **Want to read**, **On hold** (a library hold), **Read** (optional date
+read, optional 0–5 rating in quarter steps, optional format), or
+**Dismissed**, or left unmarked. Data persists in a hosted
 database and is accessible from any browser.
 
 ## 2. Architecture
@@ -69,13 +70,15 @@ shows a clear "backend paused — restore it in the Supabase dashboard" message.
 `updated_at`.
 
 **`book_statuses`** — `user_id`, `book_id` (composite PK), `status` enum
-(`want_to_read`, `read`, `dismissed`), `date_read date` null,
+(`want_to_read`, `on_hold`, `read`, `dismissed`), `date_read date` null,
 `rating_quarters smallint` null with `CHECK (rating_quarters BETWEEN 0 AND 20)`,
-`updated_at`. `CHECK`: `date_read` and `rating_quarters` must be null unless
-`status = 'read'`. No row = unmarked.
+`read_format` enum (`print`, `ebook`, `audiobook`) null, `updated_at`.
+`CHECK`: `date_read`, `rating_quarters`, and `read_format` must be null unless
+`status = 'read'`. No row = unmarked. (See
+`2026-11-30-hold-status-and-read-format.md`.)
 
-**Status transitions:** exactly one state per book. Leaving Read clears date
-and rating (UI confirms first). Unmarking deletes the row.
+**Status transitions:** exactly one state per book. Leaving Read clears date,
+rating, and format (UI confirms first). Unmarking deletes the row.
 
 **Rating:** 0–5 stars in 0.25 steps, stored as quarters 0–20 (15 = 3.75★).
 NULL = not rated; 0 = explicit zero stars.
@@ -108,17 +111,20 @@ NULL = not rated; 0 = explicit zero stars.
   title, author, year, tags, status). Toggle remembered per device
   (localStorage, wrapped in try/catch).
 - **Status styling** on cards and rows (see `2026-11-30-status-styling.md`):
-  read covers fade toward green inside a green border; dismissed covers go
-  black-and-white and fade further,
-  with grey title and author; status badges are colored pills (blue want to
-  read, green read, grey dismissed). Quick-mark buttons are never faded.
-- **Quick-mark buttons** on every card/row: Want · Read · Dismiss. Tap to set;
-  tap the active one to unmark. Quick "Read" sets no date/rating.
+  on-hold covers get a purple border at full color; read covers fade toward
+  green inside a green border; dismissed covers go black-and-white and fade
+  further, with grey title and author; status badges are colored pills (blue
+  want to read, purple on hold, green read, grey dismissed). Quick-mark
+  buttons are never faded.
+- **Quick-mark buttons** on every card/row: Want · Hold · Read · Dismiss. Tap
+  to set; tap the active one to unmark. Quick "Read" sets no date, rating, or
+  format.
 - **Optimistic updates** with rollback + visible error on failure.
 - **Detail panel** (side panel desktop, full screen mobile): cover, title,
   author, year, edition, tags, reviewers, blurb, links (Goodreads, Bookshop,
-  NPR), status controls; when Read: date picker and 0–5 rating stepper/slider
-  in 0.25 steps with star rendering. Note shown if removed from NPR's list.
+  NPR), status controls; when Read: date picker, 0–5 rating select in 0.25
+  steps with star rendering, and a format select (Not set · Print · Ebook ·
+  Audiobook). Note shown if removed from NPR's list.
   Opening it adds a browser history entry (same URL), so back — including a
   phone's back gesture — closes it and keeps the filters.
 - **Loading:** list fields (no blurbs) loaded once per session; filtering is
@@ -228,10 +234,6 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
 
 ## 10. Future features backlog
 
-- **Library hold status + read format** — a status for "reserved in
-  Libby/library"; when Read, record format (audio / ebook / physical).
-  Schema impact: new `book_status` enum value; new nullable format column on
-  `book_statuses` (or on a reads table if rereads land first).
 - **Per-book notes** — free-form personal notes on each book.
 - **Book length from other sources** — NPR's feed has no length. Investigated
   2026-11-30 on an 80-book sample: Open Library (free, no key, CC0) had a page
@@ -244,8 +246,6 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
   also has audiobook durations; ISBNdb is paid. Likely shape: `page_count` +
   source on `books`, filled by a separate weekly job with retries (not the
   import transaction), shown on cards/details with a length filter.
-- **On-hold styling** — once the library hold status exists, give it its own
-  pill color (status styling for the other statuses is done).
 - **Stats** — graphs/charts of what's been read: types of books (tags),
   reading over time, etc. Relies on `date_read` and tags; SQL views are the
   likely backing.
