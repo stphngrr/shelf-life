@@ -83,6 +83,23 @@ test('closes a book’s details with the back button, keeping the filters', asyn
   await expect(page.getByRole('status')).toHaveText(yearCount!)
 })
 
+test('excludes a tag, showing chosen tags in their own row on phones only', async ({ page }, testInfo) => {
+  await signIn(page)
+  const tags = page.getByRole('group', { name: 'Tags', exact: true })
+
+  await tags.getByRole('button', { name: 'kids’ books', exact: true }).click()
+  await tags.getByRole('button', { name: 'kids’ books', exact: true }).click()
+
+  await expect(page.getByRole('status')).toHaveText('22 books')
+  await expect(tags.getByRole('button', { name: 'kids’ books, excluded', exact: true })).toBeVisible()
+  const chosen = page.getByRole('group', { name: 'Chosen tags', exact: true })
+  if (testInfo.project.name === 'phone') {
+    await expect(chosen.getByRole('button', { name: 'kids’ books, excluded' })).toBeVisible()
+  } else {
+    await expect(chosen).toBeHidden()
+  }
+})
+
 test('hides dismissed books until the Dismissed filter is on', async ({ page }) => {
   await signIn(page)
 

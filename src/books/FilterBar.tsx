@@ -1,10 +1,11 @@
-// ABOUTME: Filter controls for browsing: search, year, tag, and status chips, tag matching, result count, and clear.
+// ABOUTME: Filter controls for browsing: search, year, status, and tag chips (include or exclude), result count, clear.
 // ABOUTME: Controlled by its parent, which keeps the filters in the URL.
 
 import type { ReactNode } from 'react'
 import {
   DEFAULT_FILTERS,
   STATUS_FILTERS,
+  cycleTag,
   isStatusIncluded,
   toggleStatusFilter,
   type Filters,
@@ -54,13 +55,37 @@ function ToggleChip({
   )
 }
 
-function ChipGroup({ name, children }: { name: string; children: ReactNode }) {
+type TagState = 'off' | 'included' | 'excluded'
+
+function tagState(filters: Filters, tag: string): TagState {
+  if (filters.tags.includes(tag)) return 'included'
+  return filters.excludedTags.includes(tag) ? 'excluded' : 'off'
+}
+
+/** A tag chip that each tap moves along off → included → excluded → off. */
+function TagChip({ tag, state, onClick }: { tag: string; state: TagState; onClick: () => void }) {
+  if (state !== 'excluded') return <ToggleChip label={tag} pressed={state === 'included'} onClick={onClick} />
+  return (
+    <button
+      type="button"
+      aria-pressed={false}
+      aria-label={`${tag}, excluded`}
+      onClick={onClick}
+      className="rounded-full border border-red-700 bg-white px-3 py-1 text-sm whitespace-nowrap text-red-800"
+    >
+      <span aria-hidden="true">✕ </span>
+      <span className="line-through">{tag}</span>
+    </button>
+  )
+}
+
+function ChipGroup({ name, className = '', children }: { name: string; className?: string; children: ReactNode }) {
   return (
     // On phones each group is one row that scrolls sideways, so the books stay near the top.
     <div
       role="group"
       aria-label={name}
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
+      className={`-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 ${className}`}
     >
       {children}
     </div>
@@ -103,6 +128,7 @@ export function FilterBar({ filters, years, tags, resultCount, onChange, actions
   const isDefault = filtersToHash(filters) === filtersToHash(DEFAULT_FILTERS)
   const searching = filters.search.trim() !== ''
   const includedStatusCount = STATUS_FILTERS.filter((s) => isStatusIncluded(filters.statuses, s)).length
+  const chosenTags = [...new Set([...filters.tags, ...filters.excludedTags])]
 
   return (
     <section aria-label="Filters" className="flex flex-col gap-4">
@@ -148,14 +174,17 @@ export function FilterBar({ filters, years, tags, resultCount, onChange, actions
       {new Set(filters.tags).size >= 2 && (
         <TagMatchToggle match={filters.tagMatch} onChange={(tagMatch) => onChange({ ...filters, tagMatch })} />
       )}
+      {/* On phones the full tag row scrolls sideways, so chosen tags are repeated here where they stay visible. */}
+      {chosenTags.length > 0 && (
+        <ChipGroup name="Chosen tags" className="md:hidden">
+          {chosenTags.map((tag) => (
+            <TagChip key={tag} tag={tag} state={tagState(filters, tag)} onClick={() => onChange(cycleTag(filters, tag))} />
+          ))}
+        </ChipGroup>
+      )}
       <ChipGroup name="Tags">
         {tags.map((tag) => (
-          <ToggleChip
-            key={tag}
-            label={tag}
-            pressed={filters.tags.includes(tag)}
-            onClick={() => onChange({ ...filters, tags: toggled(filters.tags, tag) })}
-          />
+          <TagChip key={tag} tag={tag} state={tagState(filters, tag)} onClick={() => onChange(cycleTag(filters, tag))} />
         ))}
       </ChipGroup>
 

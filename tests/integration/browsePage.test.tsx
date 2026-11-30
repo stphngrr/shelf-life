@@ -228,6 +228,97 @@ describe('browsing and marking books', () => {
     })
   })
 
+  describe('excluding tags', () => {
+    const KIDS = 'kids’ books'
+
+    beforeEach(async () => {
+      await runImport(fixtureEntries)
+    })
+
+    function tagRow() {
+      return within(screen.getByRole('group', { name: 'Tags' }))
+    }
+
+    /** Each chip's tag, whatever its state. */
+    function tagRowOrder() {
+      return tagRow()
+        .getAllByRole('button')
+        .map((button) => (button.getAttribute('aria-label') ?? button.textContent).replace(/, excluded$/, ''))
+    }
+
+    function chosenTagNames() {
+      return within(screen.getByRole('group', { name: 'Chosen tags' }))
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label') ?? button.textContent)
+    }
+
+    it('cycles a tag through included, excluded, and off', async () => {
+      const user = await renderPage()
+
+      await user.click(tagRow().getByRole('button', { name: KIDS }))
+      expect(tagRow().getByRole('button', { name: KIDS })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('status')).toHaveTextContent('4 books')
+
+      await user.click(tagRow().getByRole('button', { name: KIDS }))
+      expect(tagRow().getByRole('button', { name: `${KIDS}, excluded` })).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.getByRole('status')).toHaveTextContent('22 books')
+      expect(window.location.hash).toBe('#notTags=kids%E2%80%99+books')
+
+      await user.click(tagRow().getByRole('button', { name: `${KIDS}, excluded` }))
+      expect(tagRow().getByRole('button', { name: KIDS })).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.getByRole('status')).toHaveTextContent('26 books')
+      expect(window.location.hash).toBe('')
+    })
+
+    it('excludes a tag while matching any of the included ones', async () => {
+      const user = await renderPage()
+      await user.click(tagRow().getByRole('button', { name: 'fiction' }))
+      await user.click(tagRow().getByRole('button', { name: 'nonfiction' }))
+      await user.click(screen.getByRole('button', { name: 'Match any tag' }))
+      expect(screen.getByRole('status')).toHaveTextContent('21 books')
+
+      await user.click(tagRow().getByRole('button', { name: KIDS }))
+      await user.click(tagRow().getByRole('button', { name: KIDS }))
+
+      expect(screen.getByRole('status')).toHaveTextContent('20 books')
+    })
+
+    it('lists the chosen tags in their own row, included first, without reordering the full row', async () => {
+      const user = await renderPage()
+      const fullRowOrder = tagRowOrder()
+      expect(screen.queryByRole('group', { name: 'Chosen tags' })).toBeNull()
+
+      await user.click(tagRow().getByRole('button', { name: KIDS }))
+      await user.click(tagRow().getByRole('button', { name: KIDS }))
+      await user.click(tagRow().getByRole('button', { name: 'nonfiction' }))
+
+      expect(chosenTagNames()).toEqual(['nonfiction', `${KIDS}, excluded`])
+      expect(tagRowOrder()).toEqual(fullRowOrder)
+    })
+
+    it('cycles a tag from the chosen row too', async () => {
+      const user = await renderPage()
+      await user.click(tagRow().getByRole('button', { name: 'nonfiction' }))
+
+      await user.click(within(screen.getByRole('group', { name: 'Chosen tags' })).getByRole('button', { name: 'nonfiction' }))
+
+      expect(chosenTagNames()).toEqual(['nonfiction, excluded'])
+      expect(tagRow().getByRole('button', { name: 'nonfiction, excluded' })).toBeInTheDocument()
+    })
+
+    it('clears excluded tags with the other filters', async () => {
+      const user = await renderPage()
+      await user.click(tagRow().getByRole('button', { name: KIDS }))
+      await user.click(tagRow().getByRole('button', { name: KIDS }))
+      expect(screen.getByRole('status')).toHaveTextContent('22 books')
+
+      await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+      expect(screen.getByRole('status')).toHaveTextContent('26 books')
+      expect(screen.queryByRole('group', { name: 'Chosen tags' })).toBeNull()
+    })
+  })
+
   it('switches to the list view and remembers it on this device', async () => {
     await runImport(fixtureEntries)
     const user = await renderPage()

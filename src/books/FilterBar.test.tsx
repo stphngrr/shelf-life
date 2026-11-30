@@ -54,14 +54,19 @@ describe('FilterBar', () => {
     expect(onChange).toHaveBeenCalledWith(filters({ years: [2023] }))
   })
 
-  it('selects and deselects tags', async () => {
-    const { onChange, user } = renderBar(filters({ tags: ['fiction'] }))
+  it('moves a tapped tag along off, included, excluded, and off again', async () => {
+    const { onChange, user } = renderBar(filters({ tags: ['fiction'], excludedTags: ['kids’ books'] }))
 
     await user.click(chip('sci fi, fantasy & speculative fiction', 'Tags'))
     await user.click(chip('fiction', 'Tags'))
+    await user.click(chip('kids’ books, excluded', 'Tags'))
 
-    expect(onChange).toHaveBeenNthCalledWith(1, filters({ tags: ['fiction', 'sci fi, fantasy & speculative fiction'] }))
-    expect(onChange).toHaveBeenNthCalledWith(2, filters({ tags: [] }))
+    expect(onChange).toHaveBeenNthCalledWith(
+      1,
+      filters({ tags: ['fiction', 'sci fi, fantasy & speculative fiction'], excludedTags: ['kids’ books'] }),
+    )
+    expect(onChange).toHaveBeenNthCalledWith(2, filters({ tags: [], excludedTags: ['kids’ books', 'fiction'] }))
+    expect(onChange).toHaveBeenNthCalledWith(3, filters({ tags: ['fiction'], excludedTags: [] }))
   })
 
   it('shows which statuses are included, hiding dismissed books by default', () => {
