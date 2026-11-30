@@ -133,8 +133,9 @@ Conventions for every step:
 
 ## Phase 7 — Scheduled workflows
 
-7.1 `scripts/keep-alive.ts` + `keep-alive.yml` (daily): authenticated query;
-    fail loudly; heartbeat commit to `heartbeat.txt` if last commit >30 days
+7.1 `scripts/keep-alive.ts` + `keep-alive.yml` (daily): call the
+    `keep_alive()` RPC through the API with the publishable key (migration
+    grants `anon` execute on it and nothing else); fail loudly; heartbeat commit to `heartbeat.txt` if last commit >30 days
     old. Unit test the "needs heartbeat" date logic.
 7.2 `import.yml` (weekly + `workflow_dispatch`).
 7.3 `scripts/export.ts` + `export.yml` (weekly): dated JSON of statuses
@@ -154,5 +155,7 @@ Conventions for every step:
 - `shelf.json` may lag per-year files when 2026 launches; fall back to
   `2026-detail.json` if needed (decide then, with a test).
 - GitHub Pages + magic-link redirect with hash routing — verify in 6.1.
-- Keep-alive needs an authenticated query or a lightweight anon-safe RPC;
-  decide in 7.1 (anon can read nothing by design).
+- Keep-alive: decided on a public `keep_alive()` RPC that returns `true`
+  (anon can read no tables by design; the RPC reveals nothing and exercises
+  the same API path the app uses, which is what the pause check most likely
+  counts). Supabase doesn't document exactly what activity prevents pausing.

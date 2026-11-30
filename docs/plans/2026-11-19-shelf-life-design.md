@@ -146,8 +146,9 @@ Idempotent.
 
 **Workflows:**
 - `deploy.yml` — push to `main`: typecheck, test, build, publish to Pages.
-- `keep-alive.yml` — daily: one authenticated query against Supabase; fails
-  loudly if unreachable. If the repo's last commit is >30 days old, commits
+- `keep-alive.yml` — daily: calls a public `keep_alive()` RPC (returns
+  `true`; the only thing `anon` may execute) through the API with the
+  publishable key; fails loudly if unreachable. If the repo's last commit is >30 days old, commits
   `heartbeat.txt` so GitHub doesn't disable scheduled workflows (60-day rule).
 - `import.yml` — weekly + manual `workflow_dispatch`: runs the NPR import.
 - `export.yml` — weekly: dumps `book_statuses` joined with title/author/ISBNs
