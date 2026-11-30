@@ -4,17 +4,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { Filters } from '../lib/filters.ts'
 import { filtersFromHash, filtersToHash } from '../lib/urlState.ts'
-
-// history.pushState and replaceState don't fire events, so changes made here announce themselves.
-const LOCATION_CHANGED = 'shelf-life:location-changed'
-const EVENTS = ['popstate', 'hashchange', LOCATION_CHANGED]
-
-function subscribe(onChange: () => void): () => void {
-  for (const event of EVENTS) window.addEventListener(event, onChange)
-  return () => {
-    for (const event of EVENTS) window.removeEventListener(event, onChange)
-  }
-}
+import { announceLocationChange, subscribeToLocation } from '../locationEvents.ts'
 
 function currentHash(): string {
   return window.location.hash
@@ -26,7 +16,7 @@ export interface FilterUpdateOptions {
 }
 
 export function useFilters(): [Filters, (next: Filters, options?: FilterUpdateOptions) => void] {
-  const hash = useSyncExternalStore(subscribe, currentHash)
+  const hash = useSyncExternalStore(subscribeToLocation, currentHash)
   const filters = useMemo(() => filtersFromHash(hash), [hash])
 
   const setFilters = useCallback((next: Filters, { replace = false }: FilterUpdateOptions = {}) => {
@@ -36,7 +26,7 @@ export function useFilters(): [Filters, (next: Filters, options?: FilterUpdateOp
     const url = `${pathname}${search}${nextHash}`
     if (replace) window.history.replaceState(window.history.state, '', url)
     else window.history.pushState(window.history.state, '', url)
-    window.dispatchEvent(new Event(LOCATION_CHANGED))
+    announceLocationChange()
   }, [])
 
   return [filters, setFilters]
