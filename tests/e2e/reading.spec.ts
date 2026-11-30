@@ -149,6 +149,25 @@ test('keeps a note across a reload, marks the book, and finds it by the note', a
   await expect(page.getByRole('article', { name: 'Baldwin: A Love Story' })).toBeVisible()
 })
 
+test('opens the stats from the header, and goes back to the books with the filters kept', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('article', { name: 'Baldwin: A Love Story' }).getByRole('button', { name: 'Read' }).click()
+  await expect(page.getByRole('article', { name: 'Baldwin: A Love Story' }).getByTestId('status-badge')).toHaveText('Read')
+  await page.getByRole('group', { name: 'Years' }).getByRole('button', { name: '2025' }).click()
+  const yearCount = await page.getByRole('status').textContent()
+
+  await page.getByRole('navigation', { name: 'Pages' }).getByRole('button', { name: 'Stats' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Reading over time' })).toBeVisible()
+  await expect(page.getByText('Read', { exact: true }).locator('xpath=following-sibling::dd')).toHaveText('1')
+  await expect(page).toHaveURL(/\?view=stats#years=2025$/)
+
+  await page.goBack()
+
+  await expect(page.getByRole('status')).toHaveText(yearCount!)
+  await expect(page.getByRole('heading', { name: 'Reading over time' })).toHaveCount(0)
+})
+
 test('hides dismissed books until the Dismissed filter is on', async ({ page }) => {
   await signIn(page)
 
