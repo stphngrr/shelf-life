@@ -1,0 +1,49 @@
+# ABOUTME: Weekly job, also runnable by hand, that backs up every reading status to the private shelf-life-data repo.
+# ABOUTME: Reads Postgres with SUPABASE_DB_URL and pushes with a deploy key that can write only to that repo.
+
+name: Export statuses
+
+on:
+  schedule:
+    - cron: '41 10 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out shelf-life-data
+        uses: actions/checkout@v7
+        with:
+          repository: stphngrr/shelf-life-data
+          path: shelf-life-data
+          ssh-key: ${{ secrets.SHELF_LIFE_DATA_DEPLOY_KEY }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Export statuses
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node scripts/export.ts --out shelf-life-data/exports
+      - name: Commit the export
+        working-directory: shelf-life-data
+        run: |
+          git add exports
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Export reading statuses $(date -u +%F)"
+          git push
