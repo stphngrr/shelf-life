@@ -1,0 +1,32 @@
+# ABOUTME: Weekly job, also runnable by hand, that imports NPR's Books We Love feed into the production catalog.
+# ABOUTME: Connects straight to Postgres through Supabase's session pooler with the SUPABASE_DB_URL secret.
+
+name: Import NPR
+
+on:
+  schedule:
+    - cron: '23 10 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two imports against the database at once.
+concurrency:
+  group: import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Import the NPR feed
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node scripts/import-npr.ts
