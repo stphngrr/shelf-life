@@ -228,6 +228,17 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
   Schema impact: new `book_status` enum value; new nullable format column on
   `book_statuses` (or on a reads table if rereads land first).
 - **Per-book notes** — free-form personal notes on each book.
+- **Book length from other sources** — NPR's feed has no length. Investigated
+  2026-11-30 on an 80-book sample: Open Library (free, no key, CC0) had a page
+  count for ~84% via ISBN (exact edition, else the median across the work's
+  editions, which was within 10% of the edition's own count 12 of 15 times),
+  but 0 of 7 brand-new 2026 books; title-only search returned wrong books, so
+  match by ISBN only. Requests took 2–4 s and the site briefly timed out.
+  Google Books likely covers new releases better but needs our own API key
+  (keyless quota was exhausted) and a terms check; Hardcover (personal token)
+  also has audiobook durations; ISBNdb is paid. Likely shape: `page_count` +
+  source on `books`, filled by a separate weekly job with retries (not the
+  import transaction), shown on cards/details with a length filter.
 - **Status styling** — color-code books by status in the grid and list:
   grey out dismissed and read books, each in a distinct style, and visually
   mark books on hold in Libby/library once that status exists.
