@@ -77,6 +77,12 @@ shows a clear "backend paused — restore it in the Supabase dashboard" message.
 `status = 'read'`. No row = unmarked. (See
 `2026-11-30-hold-status-and-read-format.md`.)
 
+**`book_notes`** — `user_id`, `book_id` (composite PK), `note text` (not
+blank, at most 10,000 characters), `updated_at`. A note belongs to the book,
+not its status, so any book can have one and it survives unmarking; clearing
+it deletes the row. Same RLS and grants as `book_statuses`. (See
+`2026-11-30-book-notes.md`.)
+
 **Status transitions:** exactly one state per book. Leaving Read clears date,
 rating, and format (UI confirms first). Unmarking deletes the row.
 
@@ -101,8 +107,8 @@ NULL = not rated; 0 = explicit zero stars.
   shown once two or more are included; a book with any excluded tag never
   matches; on phones, chosen tags repeat in their own row — see
   `2026-11-30-tag-match-toggle.md` and `2026-11-30-not-tags.md`), Status
-  (multi-select; default all but dismissed), title/author search, result
-  count, clear filters.
+  (multi-select; default all but dismissed), search over titles, authors, and
+  the reader's notes, result count, clear filters.
 - **Search spans all years** regardless of the year selection; tag and
   status filters still apply to search results.
 - **URL state:** filters encoded in the hash, e.g.
@@ -126,7 +132,11 @@ NULL = not rated; 0 = explicit zero stars.
   steps with star rendering, and a format select (Not set · Print · Ebook ·
   Audiobook). Note shown if removed from NPR's list.
   Opening it adds a browser history entry (same URL), so back — including a
-  phone's back gesture — closes it and keeps the filters.
+  phone's back gesture — closes it and keeps the filters. A Notes box under
+  the status controls autosaves 0.8 s after typing stops and when the panel
+  closes; a failed save keeps the text and explains why.
+- **Note marker:** books with a note show 📝 ("Has a note") on their card and
+  row.
 - **Loading:** list fields (no blurbs) loaded once per session; filtering is
   client-side. Blurbs fetched on demand in the detail panel. Matching books
   are shown 480 at a time ("Show 480 more"): the largest size that kept
@@ -172,8 +182,9 @@ Idempotent.
   publishable key; fails loudly if unreachable. If the repo's last commit is >30 days old, commits
   `heartbeat.txt` so GitHub doesn't disable scheduled workflows (60-day rule).
 - `import.yml` — weekly + manual `workflow_dispatch`: runs the NPR import.
-- `export.yml` — weekly: dumps `book_statuses` joined with title/author/ISBNs
-  to a dated JSON file committed to private `stphngrr/shelf-life-data`.
+- `export.yml` — weekly: dumps `book_statuses` and `book_notes` joined with
+  title/author/ISBNs to a dated JSON file committed to private
+  `stphngrr/shelf-life-data`.
 
 **Secrets** (GitHub Actions only, never in code): the Postgres connection
 string (`SUPABASE_DB_URL`, via Supabase's connection pooler in session mode,
@@ -234,7 +245,6 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
 
 ## 10. Future features backlog
 
-- **Per-book notes** — free-form personal notes on each book.
 - **Book length from other sources** — NPR's feed has no length. Investigated
   2026-11-30 on an 80-book sample: Open Library (free, no key, CC0) had a page
   count for ~84% via ISBN (exact edition, else the median across the work's
