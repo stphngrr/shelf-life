@@ -7,6 +7,7 @@ import { importCatalogEntries } from './catalog/importEntries.ts'
 import { describeFetchError } from './describeFetchError.ts'
 import { normalizeShelf } from './npr/normalize.ts'
 import { parseShelf } from './npr/parseShelf.ts'
+import { requireEnv } from './requireEnv.ts'
 
 const NPR_SHELF_URL = 'https://apps.npr.org/best-books/shelf.json'
 const NPR_LIST_SLUG = 'npr-books-we-love'
@@ -22,12 +23,6 @@ function parseArgs(args: string[]): { source: string } {
     }
   }
   return { source }
-}
-
-function requireEnv(name: string): string {
-  const value = process.env[name]
-  if (!value) throw new Error(`Missing env var ${name}`)
-  return value
 }
 
 async function fetchShelf(url: string): Promise<unknown> {

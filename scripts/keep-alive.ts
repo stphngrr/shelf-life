@@ -5,15 +5,10 @@ import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { needsHeartbeat } from './keepAlive/heartbeat.ts'
 import { pingSupabase } from './keepAlive/pingSupabase.ts'
+import { requireEnv } from './requireEnv.ts'
 
 const HEARTBEAT_FILE = 'heartbeat.txt'
 const DAY_MS = 24 * 60 * 60 * 1000
-
-function requireEnv(name: string): string {
-  const value = process.env[name]
-  if (!value) throw new Error(`Missing env var ${name}`)
-  return value
-}
 
 function lastCommitDate(): Date {
   try {
