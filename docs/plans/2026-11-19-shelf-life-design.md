@@ -109,8 +109,13 @@ NULL = not rated; 0 = explicit zero stars.
   author, year, edition, tags, reviewers, blurb, links (Goodreads, Bookshop,
   NPR), status controls; when Read: date picker and 0–5 rating stepper/slider
   in 0.25 steps with star rendering. Note shown if removed from NPR's list.
+  Opening it adds a browser history entry (same URL), so back — including a
+  phone's back gesture — closes it and keeps the filters.
 - **Loading:** list fields (no blurbs) loaded once per session; filtering is
-  client-side. Blurbs fetched on demand in the detail panel.
+  client-side. Blurbs fetched on demand in the detail panel. Matching books
+  are shown 480 at a time ("Show 480 more"): the largest size that kept
+  quick marks under 100 ms on a production build with a Pixel 7 viewport
+  and 4x CPU throttling (960 reached ~140 ms in the list view).
 - **Responsive:** must work well on a phone.
 
 ## 6. Import, scheduled jobs, export
