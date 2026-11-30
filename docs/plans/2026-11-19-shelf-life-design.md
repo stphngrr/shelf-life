@@ -137,6 +137,11 @@ NULL = not rated; 0 = explicit zero stars.
   closes; a failed save keeps the text and explains why.
 - **Note marker:** books with a note show 📝 ("Has a note") on their card and
   row.
+- **Stats page** (`?view=stats`, from a Books · Stats switch in the header;
+  see `2026-11-30-stats.md`): totals, books read per year and per month,
+  progress through each NPR list year, read books by tag, format, and rating.
+  Computed in the browser from the loaded books; plain HTML bars, each with a
+  visually hidden table of the same numbers.
 - **Loading:** list fields (no blurbs) loaded once per session; filtering is
   client-side. Blurbs fetched on demand in the detail panel. Matching books
   are shown 480 at a time ("Show 480 more"): the largest size that kept
@@ -256,6 +261,3 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
   also has audiobook durations; ISBNdb is paid. Likely shape: `page_count` +
   source on `books`, filled by a separate weekly job with retries (not the
   import transaction), shown on cards/details with a length filter.
-- **Stats** — graphs/charts of what's been read: types of books (tags),
-  reading over time, etc. Relies on `date_read` and tags; SQL views are the
-  likely backing.
