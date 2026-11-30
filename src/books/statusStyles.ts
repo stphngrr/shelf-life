@@ -1,7 +1,11 @@
-// ABOUTME: Styles that make a book's card show its status: read books fade, dismissed books go grey.
+// ABOUTME: Styles that make a book's card show its status: read covers fade to green, dismissed ones go grey.
 // ABOUTME: They key off the card's data-status attribute, so the card needs the `group` class.
 
-/** For the cover: read books fade; dismissed books lose their color and fade further. */
+/** For the frame around the cover: read books get a green background, which shows through the faded cover, and border. */
+export const STATUS_COVER_FRAME_CLASSES =
+  'group-data-[status=read]:bg-green-200 group-data-[status=read]:ring-2 group-data-[status=read]:ring-green-600'
+
+/** For the cover: read books fade (toward the frame's green); dismissed books lose their color and fade further. */
 export const STATUS_COVER_CLASSES =
   'group-data-[status=read]:opacity-50 group-data-[status=dismissed]:opacity-40 group-data-[status=dismissed]:grayscale'
 

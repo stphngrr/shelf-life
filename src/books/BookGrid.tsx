@@ -5,7 +5,7 @@ import type { BookStatus } from '../types/catalog.ts'
 import { BookCover } from './BookCover.tsx'
 import { QuickMarkButtons } from './QuickMarkButtons.tsx'
 import { StatusBadge } from './StatusBadge.tsx'
-import { STATUS_COVER_CLASSES, STATUS_TEXT_CLASSES } from './statusStyles.ts'
+import { STATUS_COVER_CLASSES, STATUS_COVER_FRAME_CLASSES, STATUS_TEXT_CLASSES } from './statusStyles.ts'
 import type { BrowseBook } from './useBooks.ts'
 
 /** Props shared by every way of showing a set of books. */
@@ -22,7 +22,9 @@ export function BookGrid({ books, onToggleStatus, onOpen }: BookViewProps) {
         <li key={book.entryId}>
           <article aria-label={book.title} data-status={book.status?.status} className="group flex h-full flex-col gap-2">
             <button type="button" onClick={() => onOpen(book)} className="flex flex-col gap-2 text-left">
-              <BookCover url={book.coverUrl} className={`aspect-[2/3] w-full rounded ${STATUS_COVER_CLASSES}`} />
+              <span className={`block rounded ${STATUS_COVER_FRAME_CLASSES}`}>
+                <BookCover url={book.coverUrl} className={`block aspect-[2/3] w-full rounded ${STATUS_COVER_CLASSES}`} />
+              </span>
               <span className={`line-clamp-2 text-sm font-semibold ${STATUS_TEXT_CLASSES}`}>{book.title}</span>
             </button>
             <p className={`line-clamp-1 text-xs text-gray-600 ${STATUS_TEXT_CLASSES}`}>{book.author}</p>

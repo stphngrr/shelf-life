@@ -9,7 +9,8 @@ waits for the library hold status).
   status (`want_to_read`, `read`, `dismissed`), or none when unmarked. Styles
   key off it with Tailwind `group-data-[status=…]` variants, so tests can
   check the state a card presents without asserting CSS classes.
-- Read: cover faded to 50% opacity.
+- Read: cover faded to 50% opacity over a light green frame, so it fades
+  toward green, with a green border (`ring-2 ring-green-600`).
 - Dismissed: cover black-and-white at 40% opacity; title and author in
   `gray-500` (kept at ≥4.5:1 contrast on white rather than a lighter grey).
 - Want to read and unmarked: unchanged, full color.

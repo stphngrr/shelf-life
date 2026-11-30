@@ -5,7 +5,7 @@ import type { BookViewProps } from './BookGrid.tsx'
 import { BookCover } from './BookCover.tsx'
 import { QuickMarkButtons } from './QuickMarkButtons.tsx'
 import { StatusBadge } from './StatusBadge.tsx'
-import { STATUS_COVER_CLASSES, STATUS_TEXT_CLASSES } from './statusStyles.ts'
+import { STATUS_COVER_CLASSES, STATUS_COVER_FRAME_CLASSES, STATUS_TEXT_CLASSES } from './statusStyles.ts'
 
 export function BookList({ books, onToggleStatus, onOpen }: BookViewProps) {
   return (
@@ -17,7 +17,9 @@ export function BookList({ books, onToggleStatus, onOpen }: BookViewProps) {
             data-status={book.status?.status}
             className="group flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap"
           >
-            <BookCover url={book.coverUrl} className={`h-16 w-11 shrink-0 rounded ${STATUS_COVER_CLASSES}`} />
+            <span className={`shrink-0 rounded ${STATUS_COVER_FRAME_CLASSES}`}>
+              <BookCover url={book.coverUrl} className={`block h-16 w-11 rounded ${STATUS_COVER_CLASSES}`} />
+            </span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <button
                 type="button"
