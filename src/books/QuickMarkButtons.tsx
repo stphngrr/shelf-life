@@ -1,10 +1,11 @@
-// ABOUTME: One-tap buttons to mark a book want to read, read, or dismissed.
+// ABOUTME: One-tap buttons to mark a book want to read, on hold, read, or dismissed.
 // ABOUTME: The active status's button is shown pressed; pressing it again unmarks the book.
 
 import type { BookStatus } from '../types/catalog.ts'
 
 const QUICK_MARKS: { status: BookStatus; label: string }[] = [
   { status: 'want_to_read', label: 'Want' },
+  { status: 'on_hold', label: 'Hold' },
   { status: 'read', label: 'Read' },
   { status: 'dismissed', label: 'Dismiss' },
 ]

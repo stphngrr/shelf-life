@@ -133,11 +133,42 @@ describe('BookDetails', () => {
     expect(onToggleStatus).toHaveBeenCalledWith(target, 'want_to_read')
   })
 
-  it('asks for a date and rating only once the book is read', () => {
-    renderDetails({ book: book({ status: { status: 'want_to_read', dateRead: null, ratingQuarters: null, readFormat: null } }) })
+  it.each(['want_to_read', 'on_hold'] as const)('asks for read details only once the book is read, not when %s', (status) => {
+    renderDetails({ book: book({ status: { status, dateRead: null, ratingQuarters: null, readFormat: null } }) })
 
     expect(screen.queryByLabelText('Date read')).toBeNull()
     expect(screen.queryByLabelText('Rating')).toBeNull()
+    expect(screen.queryByLabelText('Format')).toBeNull()
+  })
+
+  it('shows the format of a read book, offering not set, print, ebook, and audiobook', () => {
+    renderDetails({ book: book({ status: { ...readRated, readFormat: 'audiobook' } }) })
+
+    expect(screen.getByLabelText('Format')).toHaveValue('audiobook')
+    expect(within(screen.getByLabelText('Format')).getAllByRole('option').map((o) => o.textContent)).toEqual([
+      'Not set',
+      'Print',
+      'Ebook',
+      'Audiobook',
+    ])
+  })
+
+  it('reports a new format', async () => {
+    const target = book({ status: readRated })
+    const { onUpdateReadDetails, user } = renderDetails({ book: target })
+
+    await user.selectOptions(screen.getByLabelText('Format'), 'Ebook')
+
+    expect(onUpdateReadDetails).toHaveBeenCalledWith(target, { readFormat: 'ebook' })
+  })
+
+  it('reports clearing the format', async () => {
+    const target = book({ status: { ...readRated, readFormat: 'print' } })
+    const { onUpdateReadDetails, user } = renderDetails({ book: target })
+
+    await user.selectOptions(screen.getByLabelText('Format'), 'Not set')
+
+    expect(onUpdateReadDetails).toHaveBeenCalledWith(target, { readFormat: null })
   })
 
   it('shows the date read and rating of a read book', () => {

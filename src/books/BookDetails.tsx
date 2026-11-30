@@ -5,8 +5,9 @@ import DOMPurify from 'dompurify'
 import { useId } from 'react'
 import type { EntryDetail } from '../data/catalog.ts'
 import { formatStars } from '../lib/rating.ts'
+import { READ_FORMAT_LABELS } from '../lib/statusLabels.ts'
 import type { ReadDetails } from '../lib/statusTransitions.ts'
-import type { BookStatus, ExternalLinks } from '../types/catalog.ts'
+import { READ_FORMATS, type BookStatus, type ExternalLinks, type ReadFormat } from '../types/catalog.ts'
 import { BookCover } from './BookCover.tsx'
 import { QuickMarkButtons } from './QuickMarkButtons.tsx'
 import { StarRating } from './StarRating.tsx'
@@ -43,6 +44,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
 function ReadDetailsForm({ book, onUpdate }: { book: BrowseBook; onUpdate: (details: ReadDetails) => void }) {
   const dateRead = book.status?.dateRead ?? ''
   const ratingQuarters = book.status?.ratingQuarters ?? null
+  const readFormat = book.status?.readFormat ?? null
   const ratingId = useId()
 
   return (
@@ -79,6 +81,21 @@ function ReadDetailsForm({ book, onUpdate }: { book: BrowseBook; onUpdate: (deta
           {ratingQuarters !== null && <StarRating quarters={ratingQuarters} />}
         </span>
       </div>
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="font-medium text-gray-700">Format</span>
+        <select
+          value={readFormat ?? ''}
+          onChange={(event) => onUpdate({ readFormat: event.target.value === '' ? null : (event.target.value as ReadFormat) })}
+          className="self-start rounded-md border border-gray-300 px-2 py-1"
+        >
+          <option value="">Not set</option>
+          {READ_FORMATS.map((format) => (
+            <option key={format} value={format}>
+              {READ_FORMAT_LABELS[format]}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   )
 }

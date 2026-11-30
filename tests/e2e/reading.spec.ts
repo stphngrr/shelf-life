@@ -100,6 +100,22 @@ test('excludes a tag, showing chosen tags in their own row on phones only', asyn
   }
 })
 
+test('places a hold and records the format a book was read in, across a reload', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('article', { name: 'Vulture' }).getByRole('button', { name: 'Hold' }).click()
+  await page.getByRole('article', { name: 'Baldwin: A Love Story' }).getByRole('button', { name: 'Baldwin: A Love Story' }).click()
+  const panel = page.getByRole('dialog', { name: 'Baldwin: A Love Story' })
+  await panel.getByRole('button', { name: 'Read' }).click()
+  await panel.getByLabel('Format').selectOption({ label: 'Ebook' })
+  await expect(panel.getByLabel('Format')).toHaveValue('ebook')
+
+  await page.reload()
+
+  await expect(page.getByRole('article', { name: 'Vulture' }).getByTestId('status-badge')).toHaveText('On hold')
+  await page.getByRole('article', { name: 'Baldwin: A Love Story' }).getByRole('button', { name: 'Baldwin: A Love Story' }).click()
+  await expect(page.getByRole('dialog', { name: 'Baldwin: A Love Story' }).getByLabel('Format')).toHaveValue('ebook')
+})
+
 test('hides dismissed books until the Dismissed filter is on', async ({ page }) => {
   await signIn(page)
 

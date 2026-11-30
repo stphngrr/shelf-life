@@ -82,7 +82,7 @@ describe('BookGrid', () => {
     expect(card('The Hacienda').queryByTestId('status-badge')).toBeNull()
   })
 
-  it('offers want, read, and dismiss buttons that show which status is active', () => {
+  it('offers want, hold, read, and dismiss buttons that show which status is active', () => {
     renderGrid([book({ status: read })])
 
     const quickMarks = card('The Hacienda')
@@ -90,6 +90,7 @@ describe('BookGrid', () => {
       .filter((b) => b.hasAttribute('aria-pressed'))
     expect(quickMarks.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
       ['Want', 'false'],
+      ['Hold', 'false'],
       ['Read', 'true'],
       ['Dismiss', 'false'],
     ])
@@ -97,6 +98,7 @@ describe('BookGrid', () => {
 
   it.each([
     ['Want', 'want_to_read'],
+    ['Hold', 'on_hold'],
     ['Read', 'read'],
     ['Dismiss', 'dismissed'],
   ])('reports the %s button for that book', async (label, status) => {

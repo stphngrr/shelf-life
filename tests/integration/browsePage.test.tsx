@@ -322,7 +322,7 @@ describe('browsing and marking books', () => {
   describe('styling books by status', () => {
     beforeEach(async () => {
       await runImport(fixtureEntries)
-      window.history.replaceState(null, '', '/#status=unmarked%7Cwant_to_read%7Cread%7Cdismissed')
+      window.history.replaceState(null, '', '/#status=unmarked%7Cwant_to_read%7Con_hold%7Cread%7Cdismissed')
     })
 
     function presentedStatus(title: string) {
@@ -337,11 +337,13 @@ describe('browsing and marking books', () => {
       await user.click(card('Baldwin: A Love Story').getByRole('button', { name: 'Want' }))
       await user.click(card('A Book of Maps for You').getByRole('button', { name: 'Read' }))
       await user.click(card('Vulture').getByRole('button', { name: 'Dismiss' }))
+      await user.click(card('An Oral History of Atlantis: Stories').getByRole('button', { name: 'Hold' }))
 
       expect(presentedStatus('Baldwin: A Love Story')).toBe('want_to_read')
       expect(presentedStatus('A Book of Maps for You')).toBe('read')
       expect(presentedStatus('Vulture')).toBe('dismissed')
-      expect(presentedStatus('An Oral History of Atlantis: Stories')).toBeNull()
+      expect(presentedStatus('An Oral History of Atlantis: Stories')).toBe('on_hold')
+      expect(presentedStatus('A Short Walk Through a Wide World')).toBeNull()
 
       await user.click(card('Vulture').getByRole('button', { name: 'Dismiss' }))
       expect(presentedStatus('Vulture')).toBeNull()

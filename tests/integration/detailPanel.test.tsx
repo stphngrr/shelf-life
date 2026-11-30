@@ -31,7 +31,7 @@ async function signedInAppClient(): Promise<{ client: AppSupabaseClient; userId:
 
 async function storedStatus(title: string) {
   const rows = await sql(
-    `select s.status, s.date_read::text as date_read, s.rating_quarters from public.book_statuses s
+    `select s.status, s.date_read::text as date_read, s.rating_quarters, s.read_format from public.book_statuses s
      join public.books b on b.id = s.book_id where b.title = $1`,
     [title],
   )
@@ -160,15 +160,21 @@ describe('detail panel', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('records a book as read with a date and a rating', async () => {
+  it('records a book as read with a rating and a format', async () => {
     const { user, dialog } = await openBaldwin()
     await dialog.findByTestId('blurb')
 
     await user.click(dialog.getByRole('button', { name: 'Read' }))
     await user.selectOptions(await dialog.findByLabelText('Rating'), '4.25 ★')
+    await user.selectOptions(dialog.getByLabelText('Format'), 'Audiobook')
 
     await waitFor(async () =>
-      expect(await storedStatus('Baldwin: A Love Story')).toEqual({ status: 'read', date_read: null, rating_quarters: 17 }),
+      expect(await storedStatus('Baldwin: A Love Story')).toEqual({
+        status: 'read',
+        date_read: null,
+        rating_quarters: 17,
+        read_format: 'audiobook',
+      }),
     )
     expect(within(screen.getByRole('article', { name: 'Baldwin: A Love Story' })).getByTestId('status-badge')).toHaveTextContent(
       'Read · ★ 4.25',
