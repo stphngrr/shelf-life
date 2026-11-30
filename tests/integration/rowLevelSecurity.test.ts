@@ -65,6 +65,13 @@ describe('row level security', () => {
       expect(data).toBeNull()
     })
 
+    it('can call keep_alive, which the keep-alive job uses to show activity', async () => {
+      const { data, error } = await publishableClient().rpc('keep_alive')
+
+      expect(error).toBeNull()
+      expect(data).toBe(true)
+    })
+
     it('cannot create a status', async () => {
       const { error } = await publishableClient()
         .from('book_statuses')
