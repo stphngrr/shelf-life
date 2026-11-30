@@ -1,0 +1,38 @@
+# ABOUTME: Daily job that pings Supabase through its API so the free-tier project never pauses for inactivity.
+# ABOUTME: Also commits heartbeat.txt when the repo has had no commits for 30 days, so GitHub keeps schedules enabled.
+
+name: Keep alive
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The script needs only Node itself: no packages, so no npm install.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Ping Supabase and check for a heartbeat
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/keep-alive.ts
+      - name: Commit the heartbeat
+        run: |
+          if [ -z "$(git status --porcelain -- heartbeat.txt)" ]; then
+            echo "No heartbeat to commit"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add heartbeat.txt
+          git commit -m 'Record keep-alive heartbeat'
+          git push
