@@ -4,6 +4,7 @@
 import pg from 'pg'
 import { databaseClientConfig } from './catalog/databaseConnection.ts'
 import { importCatalogEntries } from './catalog/importEntries.ts'
+import { describeFetchError } from './describeFetchError.ts'
 import { normalizeShelf } from './npr/normalize.ts'
 import { parseShelf } from './npr/parseShelf.ts'
 
@@ -27,13 +28,6 @@ function requireEnv(name: string): string {
   const value = process.env[name]
   if (!value) throw new Error(`Missing env var ${name}`)
   return value
-}
-
-/** Node's fetch reports network failures as "fetch failed", with the system error code on its cause. */
-function describeFetchError(error: unknown): string {
-  const { message, cause } = error as Error & { cause?: { code?: string; message?: string } }
-  const detail = cause?.code ?? cause?.message
-  return detail ? `${message} (${detail})` : message
 }
 
 async function fetchShelf(url: string): Promise<unknown> {
