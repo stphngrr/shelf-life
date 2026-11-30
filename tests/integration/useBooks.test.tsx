@@ -28,7 +28,7 @@ describe('useBooks', () => {
     const readBookId = await bookIdFor('2025:31')
     await applyStatusChange(client, user.id, readBookId, {
       kind: 'save',
-      record: { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15 },
+      record: { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15, readFormat: null },
     })
 
     const { result } = renderHook(() => useBooks(user.id), createAppWrapper(client))

@@ -32,32 +32,51 @@ describe('status data', () => {
   it('saves a status and reads it back by book', async () => {
     await applyStatusChange(client, user.id, bookId, {
       kind: 'save',
-      record: { status: 'want_to_read', dateRead: null, ratingQuarters: null },
+      record: { status: 'want_to_read', dateRead: null, ratingQuarters: null, readFormat: null },
     })
 
     expect(await fetchStatuses(client)).toEqual(
-      new Map([[bookId, { status: 'want_to_read', dateRead: null, ratingQuarters: null }]]),
+      new Map([[bookId, { status: 'want_to_read', dateRead: null, ratingQuarters: null, readFormat: null }]]),
     )
   })
 
   it('replaces an existing status', async () => {
     await applyStatusChange(client, user.id, bookId, {
       kind: 'save',
-      record: { status: 'want_to_read', dateRead: null, ratingQuarters: null },
+      record: { status: 'want_to_read', dateRead: null, ratingQuarters: null, readFormat: null },
     })
 
     await applyStatusChange(client, user.id, bookId, {
       kind: 'save',
-      record: { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15 },
+      record: { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15, readFormat: 'audiobook' },
     })
 
-    expect((await fetchStatuses(client)).get(bookId)).toEqual({ status: 'read', dateRead: '2025-06-14', ratingQuarters: 15 })
+    expect((await fetchStatuses(client)).get(bookId)).toEqual({
+      status: 'read',
+      dateRead: '2025-06-14',
+      ratingQuarters: 15,
+      readFormat: 'audiobook',
+    })
+  })
+
+  it('saves a library hold', async () => {
+    await applyStatusChange(client, user.id, bookId, {
+      kind: 'save',
+      record: { status: 'on_hold', dateRead: null, ratingQuarters: null, readFormat: null },
+    })
+
+    expect((await fetchStatuses(client)).get(bookId)).toEqual({
+      status: 'on_hold',
+      dateRead: null,
+      ratingQuarters: null,
+      readFormat: null,
+    })
   })
 
   it('removes a status, leaving the book unmarked', async () => {
     await applyStatusChange(client, user.id, bookId, {
       kind: 'save',
-      record: { status: 'dismissed', dateRead: null, ratingQuarters: null },
+      record: { status: 'dismissed', dateRead: null, ratingQuarters: null, readFormat: null },
     })
 
     await applyStatusChange(client, user.id, bookId, { kind: 'remove' })
@@ -73,7 +92,7 @@ describe('status data', () => {
     const other = await createTestUser()
     await applyStatusChange(other.client, other.user.id, otherBookId, {
       kind: 'save',
-      record: { status: 'read', dateRead: null, ratingQuarters: null },
+      record: { status: 'read', dateRead: null, ratingQuarters: null, readFormat: null },
     })
 
     expect(await fetchStatuses(client)).toEqual(new Map())
@@ -85,7 +104,7 @@ describe('status data', () => {
     await expect(
       applyStatusChange(client, other.user.id, bookId, {
         kind: 'save',
-        record: { status: 'read', dateRead: null, ratingQuarters: null },
+        record: { status: 'read', dateRead: null, ratingQuarters: null, readFormat: null },
       }),
     ).rejects.toThrow('row-level security')
   })
@@ -94,7 +113,7 @@ describe('status data', () => {
     await expect(
       applyStatusChange(client, user.id, bookId, {
         kind: 'save',
-        record: { status: 'want_to_read', dateRead: '2025-06-14', ratingQuarters: null },
+        record: { status: 'want_to_read', dateRead: '2025-06-14', ratingQuarters: null, readFormat: null },
       }),
     ).rejects.toThrow('read_details_only_when_read')
 

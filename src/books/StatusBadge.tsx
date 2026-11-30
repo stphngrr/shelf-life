@@ -6,6 +6,7 @@ import type { BookStatus, StatusRecord } from '../types/catalog.ts'
 
 const PILL_COLORS: Record<BookStatus, string> = {
   want_to_read: 'bg-blue-50 text-blue-800',
+  on_hold: 'bg-purple-50 text-purple-800',
   read: 'bg-green-50 text-green-800',
   dismissed: 'bg-gray-100 text-gray-700',
 }

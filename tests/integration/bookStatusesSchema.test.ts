@@ -1,5 +1,5 @@
 // ABOUTME: Integration tests for the book_statuses table and book_status enum.
-// ABOUTME: Verifies status values, rating range, read-only fields, keys, and cascades.
+// ABOUTME: Verifies status values, rating range, read format, read-only fields, keys, and cascades.
 
 import { createTestUser, resetDatabase, secretClient, sql } from './supabase.ts'
 
@@ -36,6 +36,40 @@ describe('book_statuses schema', () => {
     expect(error).toBeNull()
     expect(data).toMatchObject({ status: 'want_to_read', date_read: null, rating_quarters: null })
     expect(data.updated_at).toEqual(expect.any(String))
+  })
+
+  it('stores an on_hold status', async () => {
+    const { userId, bookId } = await setupUserAndBook()
+
+    const { data, error } = await insertStatus({ user_id: userId, book_id: bookId, status: 'on_hold' })
+
+    expect(error).toBeNull()
+    expect(data).toMatchObject({ status: 'on_hold', date_read: null, rating_quarters: null, read_format: null })
+  })
+
+  it.each(['print', 'ebook', 'audiobook'])('stores a read status read as %s', async (format) => {
+    const { userId, bookId } = await setupUserAndBook()
+
+    const { data, error } = await insertStatus({ user_id: userId, book_id: bookId, status: 'read', read_format: format })
+
+    expect(error).toBeNull()
+    expect(data).toMatchObject({ status: 'read', read_format: format })
+  })
+
+  it.each(['want_to_read', 'on_hold', 'dismissed'])('rejects a read format on a %s status', async (status) => {
+    const { userId, bookId } = await setupUserAndBook()
+
+    const { error } = await insertStatus({ user_id: userId, book_id: bookId, status, read_format: 'ebook' })
+
+    expect(error?.code).toBe('23514')
+  })
+
+  it('rejects an unknown read format', async () => {
+    const { userId, bookId } = await setupUserAndBook()
+
+    const { error } = await insertStatus({ user_id: userId, book_id: bookId, status: 'read', read_format: 'scroll' })
+
+    expect(error?.code).toBe('22P02')
   })
 
   it('stores a dismissed status', async () => {
@@ -77,7 +111,7 @@ describe('book_statuses schema', () => {
     expect(error?.code).toBe('23514')
   })
 
-  it.each(['want_to_read', 'dismissed'])('rejects a date read on a %s status', async (status) => {
+  it.each(['want_to_read', 'on_hold', 'dismissed'])('rejects a date read on a %s status', async (status) => {
     const { userId, bookId } = await setupUserAndBook()
 
     const { error } = await insertStatus({ user_id: userId, book_id: bookId, status, date_read: '2025-06-14' })
@@ -85,7 +119,7 @@ describe('book_statuses schema', () => {
     expect(error?.code).toBe('23514')
   })
 
-  it.each(['want_to_read', 'dismissed'])('rejects a rating on a %s status', async (status) => {
+  it.each(['want_to_read', 'on_hold', 'dismissed'])('rejects a rating on a %s status', async (status) => {
     const { userId, bookId } = await setupUserAndBook()
 
     const { error } = await insertStatus({ user_id: userId, book_id: bookId, status, rating_quarters: 12 })

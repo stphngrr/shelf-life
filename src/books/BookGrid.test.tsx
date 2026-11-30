@@ -23,7 +23,7 @@ function book(overrides: Partial<BrowseBook> = {}): BrowseBook {
   }
 }
 
-const read: StatusRecord = { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15 }
+const read: StatusRecord = { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15, readFormat: null }
 
 function renderGrid(books: BrowseBook[]) {
   const onToggleStatus = vi.fn()

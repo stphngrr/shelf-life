@@ -28,14 +28,14 @@ export type Database = {
           Tables: {
             "book_statuses": {
                   Row: {
-                    "book_id": string,"date_read": string | null,"rating_quarters": number | null,"status": Database["public"]['Enums']["book_status"],"updated_at": string,"user_id": string
+                    "book_id": string,"date_read": string | null,"rating_quarters": number | null,"read_format": Database["public"]['Enums']["read_format"] | null,"status": Database["public"]['Enums']["book_status"],"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "book_id": string,"date_read"?: string | null,"rating_quarters"?: number | null,"status": Database["public"]['Enums']["book_status"],"updated_at"?: string,"user_id": string
+                    "book_id": string,"date_read"?: string | null,"rating_quarters"?: number | null,"read_format"?: Database["public"]['Enums']["read_format"] | null,"status": Database["public"]['Enums']["book_status"],"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "book_id"?: string,"date_read"?: string | null,"rating_quarters"?: number | null,"status"?: Database["public"]['Enums']["book_status"],"updated_at"?: string,"user_id"?: string
+                    "book_id"?: string,"date_read"?: string | null,"rating_quarters"?: number | null,"read_format"?: Database["public"]['Enums']["read_format"] | null,"status"?: Database["public"]['Enums']["book_status"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -111,7 +111,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "book_status": "want_to_read"|"read"|"dismissed"
+            "book_status": "want_to_read"|"on_hold"|"read"|"dismissed","read_format": "print"|"ebook"|"audiobook"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -231,7 +231,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "book_status": ["want_to_read", "read", "dismissed"]
+            "book_status": ["want_to_read", "on_hold", "read", "dismissed"],"read_format": ["print", "ebook", "audiobook"]
           }
         }
 } as const

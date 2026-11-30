@@ -13,10 +13,17 @@ type Client = SupabaseClient<Database>
 /** The reader's statuses keyed by book id; books with no entry are unmarked. */
 export async function fetchStatuses(client: Client): Promise<Map<string, StatusRecord>> {
   const rows = await fetchAllPages((from, to) =>
-    client.from('book_statuses').select('book_id, status, date_read, rating_quarters').order('book_id').range(from, to),
+    client
+      .from('book_statuses')
+      .select('book_id, status, date_read, rating_quarters, read_format')
+      .order('book_id')
+      .range(from, to),
   )
   return new Map(
-    rows.map((row) => [row.book_id, { status: row.status, dateRead: row.date_read, ratingQuarters: row.rating_quarters }]),
+    rows.map((row) => [
+      row.book_id,
+      { status: row.status, dateRead: row.date_read, ratingQuarters: row.rating_quarters, readFormat: row.read_format },
+    ]),
   )
 }
 
@@ -25,10 +32,15 @@ export async function applyStatusChange(client: Client, userId: string, bookId: 
     unwrapResponse(await client.from('book_statuses').delete().eq('user_id', userId).eq('book_id', bookId))
     return
   }
-  const { status, dateRead, ratingQuarters } = change.record
+  const { status, dateRead, ratingQuarters, readFormat } = change.record
   unwrapResponse(
-    await client
-      .from('book_statuses')
-      .upsert({ user_id: userId, book_id: bookId, status, date_read: dateRead, rating_quarters: ratingQuarters }),
+    await client.from('book_statuses').upsert({
+      user_id: userId,
+      book_id: bookId,
+      status,
+      date_read: dateRead,
+      rating_quarters: ratingQuarters,
+      read_format: readFormat,
+    }),
   )
 }

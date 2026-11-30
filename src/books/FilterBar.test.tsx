@@ -76,6 +76,7 @@ describe('FilterBar', () => {
     expect(group.getAllByRole('button').map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
       ['Unmarked', 'true'],
       ['Want to read', 'true'],
+      ['On hold', 'true'],
       ['Read', 'true'],
       ['Dismissed', 'false'],
     ])
@@ -87,8 +88,11 @@ describe('FilterBar', () => {
     await user.click(chip('Dismissed', 'Status'))
     await user.click(chip('Read', 'Status'))
 
-    expect(onChange).toHaveBeenNthCalledWith(1, filters({ statuses: ['unmarked', 'want_to_read', 'read', 'dismissed'] }))
-    expect(onChange).toHaveBeenNthCalledWith(2, filters({ statuses: ['unmarked', 'want_to_read'] }))
+    expect(onChange).toHaveBeenNthCalledWith(
+      1,
+      filters({ statuses: ['unmarked', 'want_to_read', 'on_hold', 'read', 'dismissed'] }),
+    )
+    expect(onChange).toHaveBeenNthCalledWith(2, filters({ statuses: ['unmarked', 'want_to_read', 'on_hold'] }))
   })
 
   it('does not let the last included status be switched off', () => {

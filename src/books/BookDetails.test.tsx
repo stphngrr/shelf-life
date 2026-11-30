@@ -37,7 +37,7 @@ const detail: EntryDetail = {
   },
 }
 
-const readRated: StatusRecord = { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15 }
+const readRated: StatusRecord = { status: 'read', dateRead: '2025-06-14', ratingQuarters: 15, readFormat: null }
 
 function renderDetails(props: { book?: BrowseBook; detail?: EntryDetail } = {}) {
   const onToggleStatus = vi.fn()
@@ -134,7 +134,7 @@ describe('BookDetails', () => {
   })
 
   it('asks for a date and rating only once the book is read', () => {
-    renderDetails({ book: book({ status: { status: 'want_to_read', dateRead: null, ratingQuarters: null } }) })
+    renderDetails({ book: book({ status: { status: 'want_to_read', dateRead: null, ratingQuarters: null, readFormat: null } }) })
 
     expect(screen.queryByLabelText('Date read')).toBeNull()
     expect(screen.queryByLabelText('Rating')).toBeNull()
@@ -177,7 +177,7 @@ describe('BookDetails', () => {
 
   // A date picker sets the whole date at once, so these fire a single change, as the picker does.
   it('reports a new date read', () => {
-    const target = book({ status: { status: 'read', dateRead: null, ratingQuarters: null } })
+    const target = book({ status: { status: 'read', dateRead: null, ratingQuarters: null, readFormat: null } })
     const { onUpdateReadDetails } = renderDetails({ book: target })
 
     fireEvent.change(screen.getByLabelText('Date read'), { target: { value: '2025-07-04' } })

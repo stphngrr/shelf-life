@@ -27,7 +27,7 @@ const operations: [string, (client: SupabaseClient<Database>) => Promise<unknown
     (client) =>
       applyStatusChange(client, crypto.randomUUID(), crypto.randomUUID(), {
         kind: 'save',
-        record: { status: 'read', dateRead: null, ratingQuarters: null },
+        record: { status: 'read', dateRead: null, ratingQuarters: null, readFormat: null },
       }),
   ],
   ['applyStatusChange (remove)', (client) => applyStatusChange(client, crypto.randomUUID(), crypto.randomUUID(), { kind: 'remove' })],

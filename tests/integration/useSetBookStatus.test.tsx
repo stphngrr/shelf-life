@@ -12,9 +12,9 @@ import { runImport, syntheticEntries } from './catalogFixtures.ts'
 import { createAppWrapper } from './queryWrapper.tsx'
 import { createTestUser, resetDatabase, sql } from './supabase.ts'
 
-const wantToRead: StatusRecord = { status: 'want_to_read', dateRead: null, ratingQuarters: null }
+const wantToRead: StatusRecord = { status: 'want_to_read', dateRead: null, ratingQuarters: null, readFormat: null }
 // The database only allows a date read on read books, so saving this fails.
-const invalidRecord: StatusRecord = { status: 'want_to_read', dateRead: '2025-06-14', ratingQuarters: null }
+const invalidRecord: StatusRecord = { status: 'want_to_read', dateRead: '2025-06-14', ratingQuarters: null, readFormat: null }
 
 async function storedStatuses() {
   return sql('select book_id, status, date_read, rating_quarters from public.book_statuses order by book_id')

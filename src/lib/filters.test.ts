@@ -37,12 +37,12 @@ describe('DEFAULT_FILTERS', () => {
       tags: [],
       tagMatch: 'all',
       excludedTags: [],
-      statuses: ['unmarked', 'want_to_read', 'read'],
+      statuses: ['unmarked', 'want_to_read', 'on_hold', 'read'],
       search: '',
     })
   })
 
-  it.each([null, 'want_to_read', 'read'] as const)('matches a book whose status is %s', (status) => {
+  it.each([null, 'want_to_read', 'on_hold', 'read'] as const)('matches a book whose status is %s', (status) => {
     expect(matchesFilters(book({ status }), DEFAULT_FILTERS)).toBe(true)
   })
 
@@ -219,7 +219,11 @@ describe('toggleStatusFilter', () => {
   })
 
   it('treats an empty selection as every status', () => {
-    expect(toggleStatusFilter([], 'dismissed')).toEqual(['unmarked', 'want_to_read', 'read'])
+    expect(toggleStatusFilter([], 'dismissed')).toEqual(['unmarked', 'want_to_read', 'on_hold', 'read'])
+  })
+
+  it('keeps on hold between want to read and read', () => {
+    expect(toggleStatusFilter(['unmarked', 'read'], 'on_hold')).toEqual(['unmarked', 'on_hold', 'read'])
   })
 })
 

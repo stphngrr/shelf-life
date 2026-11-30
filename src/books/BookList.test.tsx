@@ -53,7 +53,7 @@ describe('BookList', () => {
   })
 
   it('shows the status of a marked book', () => {
-    renderList([book({ status: { status: 'want_to_read', dateRead: null, ratingQuarters: null } })])
+    renderList([book({ status: { status: 'want_to_read', dateRead: null, ratingQuarters: null, readFormat: null } })])
 
     expect(row('The Hacienda').getByTestId('status-badge')).toHaveTextContent('Want to read')
   })

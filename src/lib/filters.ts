@@ -6,7 +6,7 @@ import type { BookStatus, CatalogItem, StatusRecord } from '../types/catalog.ts'
 /** A status filter value: one of the stored statuses, or "unmarked" for books with no status. */
 export type StatusFilter = BookStatus | 'unmarked'
 
-export const STATUS_FILTERS: readonly StatusFilter[] = ['unmarked', 'want_to_read', 'read', 'dismissed']
+export const STATUS_FILTERS: readonly StatusFilter[] = ['unmarked', 'want_to_read', 'on_hold', 'read', 'dismissed']
 
 /** Whether a book must have every selected tag, or any one of them. */
 export type TagMatch = 'all' | 'any'
@@ -29,7 +29,7 @@ export const DEFAULT_FILTERS: Filters = {
   tags: [],
   tagMatch: 'all',
   excludedTags: [],
-  statuses: ['unmarked', 'want_to_read', 'read'],
+  statuses: ['unmarked', 'want_to_read', 'on_hold', 'read'],
   search: '',
 }
 

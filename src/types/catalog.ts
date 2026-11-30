@@ -1,10 +1,15 @@
 // ABOUTME: Domain types for books in the catalog and the reader's status for each book.
 // ABOUTME: Mirrors the database's book_status enum and the fields the browsing UI needs.
 
-export const BOOK_STATUSES = ['want_to_read', 'read', 'dismissed'] as const
+export const BOOK_STATUSES = ['want_to_read', 'on_hold', 'read', 'dismissed'] as const
 
-/** A reader's status for a book. A book with no status is unmarked. */
+/** A reader's status for a book; on_hold is a library hold. A book with no status is unmarked. */
 export type BookStatus = (typeof BOOK_STATUSES)[number]
+
+export const READ_FORMATS = ['print', 'ebook', 'audiobook'] as const
+
+/** The format a read book was read in. */
+export type ReadFormat = (typeof READ_FORMATS)[number]
 
 export interface StatusRecord {
   status: BookStatus
@@ -12,6 +17,8 @@ export interface StatusRecord {
   dateRead: string | null
   /** Quarter stars, 0–20; only set when the status is read. */
   ratingQuarters: number | null
+  /** Only set when the status is read. */
+  readFormat: ReadFormat | null
 }
 
 export interface StoryLink {
