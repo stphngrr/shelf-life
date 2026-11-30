@@ -93,10 +93,13 @@ NULL = not rated; 0 = explicit zero stars.
   that requested it. Unknown emails are told no account exists; a paused
   project (HTTP 540) gets restore instructions.
 - **Filter bar:** Years (multi-select, OR; none selected = all years, which
-  is the default), Tags (multi-select; AND by default, with a "Match: All ·
-  Any" switch shown once two or more tags are chosen — see
-  `2026-11-30-tag-match-toggle.md`), Status (multi-select; default all but
-  dismissed), title/author search, result count, clear filters.
+  is the default), Tags (each tap cycles a chip off → included → excluded;
+  included tags combine with AND by default, with a "Match: All · Any" switch
+  shown once two or more are included; a book with any excluded tag never
+  matches; on phones, chosen tags repeat in their own row — see
+  `2026-11-30-tag-match-toggle.md` and `2026-11-30-not-tags.md`), Status
+  (multi-select; default all but dismissed), title/author search, result
+  count, clear filters.
 - **Search spans all years** regardless of the year selection; tag and
   status filters still apply to search results.
 - **URL state:** filters encoded in the hash, e.g.
@@ -228,8 +231,6 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
 - **Status styling** — color-code books by status in the grid and list:
   grey out dismissed and read books, each in a distinct style, and visually
   mark books on hold in Libby/library once that status exists.
-- **NOT tags** — exclude books with chosen tags (e.g. everything except
-  "kids' books"), alongside the All/Any tag match.
 - **Stats** — graphs/charts of what's been read: types of books (tags),
   reading over time, etc. Relies on `date_read` and tags; SQL views are the
   likely backing.
