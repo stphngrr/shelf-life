@@ -157,7 +157,8 @@ Idempotent.
 **Secrets** (GitHub Actions only, never in code): the Postgres connection
 string (`SUPABASE_DB_URL`, via Supabase's connection pooler in session mode,
 because Actions runners lack IPv6 and the free-tier direct connection is
-IPv6-only), and a token/deploy key for `shelf-life-data`. The database
+IPv6-only), and a write deploy key for `shelf-life-data`
+(`SHELF_LIFE_DATA_DEPLOY_KEY`). The database
 connection bypasses RLS. The frontend uses only the publishable key
 (`sb_publishable_…`).
 

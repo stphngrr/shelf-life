@@ -139,8 +139,9 @@ Conventions for every step:
     old. Unit test the "needs heartbeat" date logic.
 7.2 `import.yml` (weekly + `workflow_dispatch`).
 7.3 `scripts/export.ts` + `export.yml` (weekly): dated JSON of statuses
-    joined with title/author/ISBNs, committed to `shelf-life-data` via
-    fine-grained token/deploy key. Integration test the export query/shape.
+    joined with title/author/ISBNs, committed to `shelf-life-data` with a
+    write deploy key on that repo (private half in the
+    `SHELF_LIFE_DATA_DEPLOY_KEY` secret; never expires, one repo only). Integration test the export query/shape.
 7.4 Verify each workflow with a manual dispatch.
 
 ## Phase 8 — 2026 list
