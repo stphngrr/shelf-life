@@ -93,8 +93,10 @@ NULL = not rated; 0 = explicit zero stars.
   that requested it. Unknown emails are told no account exists; a paused
   project (HTTP 540) gets restore instructions.
 - **Filter bar:** Years (multi-select, OR; none selected = all years, which
-  is the default), Tags (multi-select, AND), Status (multi-select; default all
-  but dismissed), title/author search, result count, clear filters.
+  is the default), Tags (multi-select; AND by default, with a "Match: All ·
+  Any" switch shown once two or more tags are chosen — see
+  `2026-11-30-tag-match-toggle.md`), Status (multi-select; default all but
+  dismissed), title/author search, result count, clear filters.
 - **Search spans all years** regardless of the year selection; tag and
   status filters still apply to search results.
 - **URL state:** filters encoded in the hash, e.g.
@@ -218,8 +220,6 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
 
 ## 10. Future features backlog
 
-- **OR/AND filters** — let tag (and possibly other) filters combine with OR
-  as well as AND.
 - **Library hold status + read format** — a status for "reserved in
   Libby/library"; when Read, record format (audio / ebook / physical).
   Schema impact: new `book_status` enum value; new nullable format column on
