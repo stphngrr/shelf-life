@@ -36,7 +36,7 @@ export function BookList({ books, onToggleStatus, onOpen }: BookViewProps) {
               <StatusBadge status={book.status} />
             </div>
             {/* Below the title on phones, beside it on wider screens. */}
-            <div className="w-full sm:w-40 sm:shrink-0">
+            <div className="w-full sm:w-64 sm:shrink-0">
               <QuickMarkButtons current={book.status?.status ?? null} onToggle={(status) => onToggleStatus(book, status)} />
             </div>
           </article>

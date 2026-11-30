@@ -112,8 +112,26 @@ test('places a hold and records the format a book was read in, across a reload',
   await page.reload()
 
   await expect(page.getByRole('article', { name: 'Vulture' }).getByTestId('status-badge')).toHaveText('On hold')
+  // The status styles are CSS, so check what the browser actually applies to the on-hold cover.
+  const vultureCover = page.getByRole('article', { name: 'Vulture' }).locator('img, [data-testid="cover-placeholder"]')
+  await expect(vultureCover).toHaveCSS('opacity', '0.5')
   await page.getByRole('article', { name: 'Baldwin: A Love Story' }).getByRole('button', { name: 'Baldwin: A Love Story' }).click()
   await expect(page.getByRole('dialog', { name: 'Baldwin: A Love Story' }).getByLabel('Format')).toHaveValue('ebook')
+})
+
+test('keeps every quick-mark button inside its card', async ({ page }) => {
+  await signIn(page)
+
+  for (const view of ['Grid', 'List']) {
+    await page.getByRole('group', { name: 'View' }).getByRole('button', { name: view }).click()
+    const card = page.getByRole('article').first()
+    const cardBox = (await card.boundingBox())!
+    for (const label of ['Want', 'Hold', 'Read', 'Dismiss']) {
+      const box = (await card.getByRole('button', { name: label, exact: true }).boundingBox())!
+      expect(box.x, `${view}: ${label} starts inside the card`).toBeGreaterThanOrEqual(cardBox.x)
+      expect(box.x + box.width, `${view}: ${label} ends inside the card`).toBeLessThanOrEqual(cardBox.x + cardBox.width + 0.5)
+    }
+  }
 })
 
 test('hides dismissed books until the Dismissed filter is on', async ({ page }) => {

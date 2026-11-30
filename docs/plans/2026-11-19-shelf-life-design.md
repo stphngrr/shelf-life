@@ -111,8 +111,8 @@ NULL = not rated; 0 = explicit zero stars.
   title, author, year, tags, status). Toggle remembered per device
   (localStorage, wrapped in try/catch).
 - **Status styling** on cards and rows (see `2026-11-30-status-styling.md`):
-  on-hold covers get a purple border at full color; read covers fade toward
-  green inside a green border; dismissed covers go black-and-white and fade
+  on-hold covers fade toward purple inside a purple border; read covers fade
+  toward green inside a green border; dismissed covers go black-and-white and fade
   further, with grey title and author; status badges are colored pills (blue
   want to read, purple on hold, green read, grey dismissed). Quick-mark
   buttons are never faded.

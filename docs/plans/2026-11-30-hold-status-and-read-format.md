@@ -23,8 +23,8 @@ the design spec §10.
 - **Status filter:** an "On hold" chip between Want to read and Read, included
   by default. Existing links are unaffected: the default status set is never
   written to the URL, and explicit status lists keep their meaning.
-- **Styling:** On hold gets a purple pill and a purple border around the cover,
-  at full color (no fading).
+- **Styling:** On hold gets a purple pill, and its cover fades toward purple
+  inside a purple border (as read books do with green).
 - **Export:** each status gains `readFormat`.
 
 ## Steps (TDD)
