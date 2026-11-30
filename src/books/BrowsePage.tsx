@@ -19,7 +19,7 @@ import { useViewMode } from './useViewMode.ts'
 import { ViewToggle } from './ViewToggle.tsx'
 
 /** How many books to show at first, and how many more each "Show more" adds. */
-const PAGE_SIZE = 60
+const PAGE_SIZE = 480
 
 export function BrowsePage({ userId }: { userId: string }) {
   const books = useBooks(userId)

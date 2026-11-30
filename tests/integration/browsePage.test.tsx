@@ -141,25 +141,33 @@ describe('browsing and marking books', () => {
     expect(titles.at(-1)).toBe('A Constellation Of Vital Phenomena: A Novel')
   })
 
-  it('shows 60 books at a time', async () => {
-    await runImport(syntheticEntries(70))
+  // These pages hold hundreds of cards, where role queries (which compute every element's accessible
+  // name) take seconds each in jsdom, so they count cards and find the paging button directly.
+  function shownBookCount(): number {
+    return document.querySelectorAll('article').length
+  }
+
+  it('shows 480 books at a time', async () => {
+    await runImport(syntheticEntries(970))
     const user = await renderPage()
 
-    expect(screen.getAllByRole('article')).toHaveLength(60)
-    await user.click(screen.getByRole('button', { name: 'Show 10 more' }))
+    expect(shownBookCount()).toBe(480)
+    await user.click(screen.getByText('Show 480 more', { selector: 'button' }))
+    expect(shownBookCount()).toBe(960)
+    await user.click(screen.getByText('Show 10 more', { selector: 'button' }))
 
-    expect(screen.getAllByRole('article')).toHaveLength(70)
-    expect(screen.queryByRole('button', { name: /^Show \d+ more$/ })).toBeNull()
+    expect(shownBookCount()).toBe(970)
+    expect(screen.queryByText(/^Show \d+ more$/, { selector: 'button' })).toBeNull()
   })
 
-  it('starts again from the first 60 when the filters change', async () => {
-    await runImport(syntheticEntries(70))
+  it('starts again from the first 480 when the filters change', async () => {
+    await runImport(syntheticEntries(490))
     const user = await renderPage()
-    await user.click(screen.getByRole('button', { name: 'Show 10 more' }))
+    await user.click(screen.getByText('Show 10 more', { selector: 'button' }))
 
     await user.click(within(screen.getByRole('group', { name: 'Status' })).getByRole('button', { name: 'Dismissed' }))
 
-    expect(screen.getAllByRole('article')).toHaveLength(60)
+    expect(shownBookCount()).toBe(480)
   })
 
   it('switches to the list view and remembers it on this device', async () => {
