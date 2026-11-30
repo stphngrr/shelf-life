@@ -170,6 +170,64 @@ describe('browsing and marking books', () => {
     expect(shownBookCount()).toBe(480)
   })
 
+  describe('matching all or any of the chosen tags', () => {
+    beforeEach(async () => {
+      await runImport(fixtureEntries)
+    })
+
+    async function chooseTags(user: ReturnType<typeof userEvent.setup>, ...tags: string[]) {
+      const group = within(screen.getByRole('group', { name: 'Tags' }))
+      for (const tag of tags) await user.click(group.getByRole('button', { name: tag }))
+    }
+
+    it('offers the choice only once two tags are chosen', async () => {
+      const user = await renderPage()
+      await chooseTags(user, 'fiction')
+      expect(screen.queryByRole('group', { name: 'Tag match' })).toBeNull()
+
+      await chooseTags(user, 'nonfiction')
+
+      const match = within(screen.getByRole('group', { name: 'Tag match' }))
+      expect(match.getByRole('button', { name: 'Match all tags' })).toHaveAttribute('aria-pressed', 'true')
+      expect(match.getByRole('button', { name: 'Match any tag' })).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    it('widens the results to books with any chosen tag, and keeps that in the URL', async () => {
+      const user = await renderPage()
+      await chooseTags(user, 'fiction', 'nonfiction')
+      expect(screen.getByRole('status')).toHaveTextContent('No books match')
+
+      await user.click(screen.getByRole('button', { name: 'Match any tag' }))
+
+      expect(screen.getByRole('status')).toHaveTextContent('21 books')
+      expect(screen.getByRole('button', { name: 'Match any tag' })).toHaveAttribute('aria-pressed', 'true')
+      expect(window.location.hash).toBe('#tags=fiction%7Cnonfiction&tagMatch=any')
+    })
+
+    it('goes back to matching all tags with the back button', async () => {
+      const user = await renderPage()
+      await chooseTags(user, 'fiction', 'nonfiction')
+      await user.click(screen.getByRole('button', { name: 'Match any tag' }))
+
+      window.history.back()
+
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No books match'))
+      expect(screen.getByRole('button', { name: 'Match all tags' })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('resets to matching all tags when the filters are cleared', async () => {
+      const user = await renderPage()
+      await chooseTags(user, 'fiction', 'nonfiction')
+      await user.click(screen.getByRole('button', { name: 'Match any tag' }))
+
+      await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+      await chooseTags(user, 'fiction', 'nonfiction')
+
+      expect(screen.getByRole('button', { name: 'Match all tags' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('status')).toHaveTextContent('No books match')
+    })
+  })
+
   it('switches to the list view and remembers it on this device', async () => {
     await runImport(fixtureEntries)
     const user = await renderPage()

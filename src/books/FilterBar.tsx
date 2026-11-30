@@ -1,8 +1,15 @@
-// ABOUTME: Filter controls for browsing: search, year, tag, and status chips, result count, and clear.
+// ABOUTME: Filter controls for browsing: search, year, tag, and status chips, tag matching, result count, and clear.
 // ABOUTME: Controlled by its parent, which keeps the filters in the URL.
 
 import type { ReactNode } from 'react'
-import { DEFAULT_FILTERS, STATUS_FILTERS, isStatusIncluded, toggleStatusFilter, type Filters } from '../lib/filters.ts'
+import {
+  DEFAULT_FILTERS,
+  STATUS_FILTERS,
+  isStatusIncluded,
+  toggleStatusFilter,
+  type Filters,
+  type TagMatch,
+} from '../lib/filters.ts'
 import { STATUS_LABELS } from '../lib/statusLabels.ts'
 import { filtersToHash } from '../lib/urlState.ts'
 import type { FilterUpdateOptions } from './useFilters.ts'
@@ -60,6 +67,33 @@ function ChipGroup({ name, children }: { name: string; children: ReactNode }) {
   )
 }
 
+const TAG_MATCHES: { match: TagMatch; label: string; name: string }[] = [
+  { match: 'all', label: 'All', name: 'Match all tags' },
+  { match: 'any', label: 'Any', name: 'Match any tag' },
+]
+
+function TagMatchToggle({ match, onChange }: { match: TagMatch; onChange: (match: TagMatch) => void }) {
+  return (
+    <div className="flex items-center gap-2 text-sm text-gray-700">
+      <span aria-hidden="true">Match:</span>
+      <div role="group" aria-label="Tag match" className="inline-flex overflow-hidden rounded-md border border-gray-300">
+        {TAG_MATCHES.map((option) => (
+          <button
+            key={option.match}
+            type="button"
+            aria-label={option.name}
+            aria-pressed={match === option.match}
+            onClick={() => onChange(option.match)}
+            className={`px-3 py-1 ${match === option.match ? 'bg-gray-900 text-white' : 'bg-white text-gray-700'}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function describeCount(count: number): string {
   if (count === 0) return 'No books match'
   return count === 1 ? '1 book' : `${count} books`
@@ -110,6 +144,10 @@ export function FilterBar({ filters, years, tags, resultCount, onChange, actions
         ))}
       </ChipGroup>
 
+      {/* With fewer than two tags chosen, matching all or any of them is the same. */}
+      {new Set(filters.tags).size >= 2 && (
+        <TagMatchToggle match={filters.tagMatch} onChange={(tagMatch) => onChange({ ...filters, tagMatch })} />
+      )}
       <ChipGroup name="Tags">
         {tags.map((tag) => (
           <ToggleChip
