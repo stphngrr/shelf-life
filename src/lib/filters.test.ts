@@ -1,5 +1,5 @@
 // ABOUTME: Tests for matching books against the browse filters: years, tags, status, and search.
-// ABOUTME: Years combine with OR, tags with AND; search spans all years.
+// ABOUTME: Years combine with OR, tags with AND unless set to match any; search spans all years.
 
 import type { BookStatus } from '../types/catalog.ts'
 import {
@@ -34,6 +34,7 @@ describe('DEFAULT_FILTERS', () => {
     expect(DEFAULT_FILTERS).toEqual({
       years: [],
       tags: [],
+      tagMatch: 'all',
       statuses: ['unmarked', 'want_to_read', 'read'],
       search: '',
     })
@@ -69,6 +70,26 @@ describe('tag filter', () => {
   it('requires every selected tag', () => {
     expect(matchesFilters(mystery, filters({ tags: ['fiction', 'mysteries & thrillers'] }))).toBe(true)
     expect(matchesFilters(mystery, filters({ tags: ['fiction', 'love & romance'] }))).toBe(false)
+  })
+
+  describe('when matching any tag', () => {
+    it('matches a book with at least one selected tag', () => {
+      expect(matchesFilters(mystery, filters({ tags: ['love & romance', 'fiction'], tagMatch: 'any' }))).toBe(true)
+    })
+
+    it('rejects a book with none of the selected tags', () => {
+      expect(matchesFilters(mystery, filters({ tags: ['love & romance', 'poetry'], tagMatch: 'any' }))).toBe(false)
+    })
+
+    it('matches every book when no tags are selected', () => {
+      expect(matchesFilters(book({ tags: [] }), filters({ tags: [], tagMatch: 'any' }))).toBe(true)
+    })
+
+    it('still applies the year and status filters', () => {
+      const anyTag: Partial<Filters> = { tags: ['fiction', 'poetry'], tagMatch: 'any' }
+      expect(matchesFilters(mystery, filters({ ...anyTag, years: [2013] }))).toBe(false)
+      expect(matchesFilters(book({ ...mystery, status: 'dismissed' }), filters({ ...anyTag }))).toBe(false)
+    })
   })
 })
 
@@ -127,6 +148,7 @@ describe('search', () => {
   it('still applies the tag and status filters', () => {
     expect(matchesFilters(book({ ...baldwin, status: 'dismissed' }), filters({ search: 'baldwin' }))).toBe(false)
     expect(matchesFilters(baldwin, filters({ tags: ['poetry'], search: 'baldwin' }))).toBe(false)
+    expect(matchesFilters(baldwin, filters({ tags: ['poetry', 'fiction'], tagMatch: 'any', search: 'baldwin' }))).toBe(true)
   })
 })
 

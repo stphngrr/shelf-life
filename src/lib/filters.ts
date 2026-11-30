@@ -1,5 +1,5 @@
 // ABOUTME: Decides which books match the browse filters: years, tags, status, and text search.
-// ABOUTME: Years combine with OR, tags with AND; search spans all years but respects tags and status.
+// ABOUTME: Years combine with OR, tags with AND or OR as chosen; search spans all years but respects tags and status.
 
 import type { BookStatus, CatalogItem, StatusRecord } from '../types/catalog.ts'
 
@@ -8,11 +8,15 @@ export type StatusFilter = BookStatus | 'unmarked'
 
 export const STATUS_FILTERS: readonly StatusFilter[] = ['unmarked', 'want_to_read', 'read', 'dismissed']
 
+/** Whether a book must have every selected tag, or any one of them. */
+export type TagMatch = 'all' | 'any'
+
 export interface Filters {
   /** Selected years; empty means all years. */
   years: number[]
-  /** Selected tags; a book must have every one. */
+  /** Selected tags; a book must have every one, or any one when `tagMatch` is "any". */
   tags: string[]
+  tagMatch: TagMatch
   /** Selected statuses; empty means all statuses. */
   statuses: StatusFilter[]
   search: string
@@ -21,6 +25,7 @@ export interface Filters {
 export const DEFAULT_FILTERS: Filters = {
   years: [],
   tags: [],
+  tagMatch: 'all',
   statuses: ['unmarked', 'want_to_read', 'read'],
   search: '',
 }
@@ -49,9 +54,15 @@ export function matchesFilters(book: FilterableBook, filters: Filters): boolean 
     return false
   }
 
-  if (!filters.tags.every((tag) => book.tags.includes(tag))) return false
+  if (!matchesTags(book.tags, filters)) return false
 
   return isStatusIncluded(filters.statuses, book.status?.status ?? 'unmarked')
+}
+
+function matchesTags(bookTags: string[], { tags, tagMatch }: Filters): boolean {
+  if (tags.length === 0) return true
+  const hasTag = (tag: string) => bookTags.includes(tag)
+  return tagMatch === 'any' ? tags.some(hasTag) : tags.every(hasTag)
 }
 
 /** Whether books with this status are shown; an empty selection shows every status. */

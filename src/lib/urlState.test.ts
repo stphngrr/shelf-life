@@ -1,5 +1,5 @@
 // ABOUTME: Tests for storing browse filters in the URL hash and reading them back.
-// ABOUTME: Covers defaults, round trips with awkward tag names, canonical ordering, and bad input.
+// ABOUTME: Covers defaults, round trips with awkward tag names, tag matching, canonical ordering, and bad input.
 
 import { DEFAULT_FILTERS, type Filters } from './filters.ts'
 import { filtersFromHash, filtersToHash } from './urlState.ts'
@@ -13,11 +13,24 @@ describe('filtersToHash', () => {
     expect(filtersToHash(DEFAULT_FILTERS)).toBe('')
   })
 
-  it('writes years, tags, status, and search in a fixed order', () => {
+  it('writes years, tags, tag matching, status, and search in a fixed order', () => {
     expect(
-      filtersToHash({ years: [2024, 2023], tags: ['fiction'], statuses: ['read'], search: 'baldwin' }),
-    ).toBe('#years=2023%7C2024&tags=fiction&status=read&q=baldwin')
+      filtersToHash(
+        filters({ years: [2024, 2023], tags: ['poetry', 'fiction'], tagMatch: 'any', statuses: ['read'], search: 'baldwin' }),
+      ),
+    ).toBe('#years=2023%7C2024&tags=fiction%7Cpoetry&tagMatch=any&status=read&q=baldwin')
   })
+
+  it('omits tag matching when it is the default, matching all tags', () => {
+    expect(filtersToHash(filters({ tags: ['fiction', 'poetry'], tagMatch: 'all' }))).toBe('#tags=fiction%7Cpoetry')
+  })
+
+  it.each([[[]], [['fiction']], [['fiction', 'fiction']]])(
+    'omits matching any tag when fewer than two distinct tags are selected (%j), since it changes nothing',
+    (tags) => {
+      expect(filtersToHash(filters({ tags, tagMatch: 'any' }))).not.toContain('tagMatch')
+    },
+  )
 
   it('omits a blank search', () => {
     expect(filtersToHash(filters({ search: '  ' }))).toBe('')
@@ -49,6 +62,20 @@ describe('filtersFromHash', () => {
     })
 
     expect(filtersFromHash(filtersToHash(original))).toEqual(original)
+  })
+
+  it('round-trips matching any of several tags', () => {
+    const original = filters({ tags: ['fiction', 'poetry'], tagMatch: 'any' })
+
+    expect(filtersFromHash(filtersToHash(original))).toEqual(original)
+  })
+
+  it('reads matching any tag as matching all when fewer than two tags are selected', () => {
+    expect(filtersFromHash('#tags=fiction&tagMatch=any').tagMatch).toBe('all')
+  })
+
+  it('ignores an unknown tag matching value', () => {
+    expect(filtersFromHash('#tags=fiction%7Cpoetry&tagMatch=some').tagMatch).toBe('all')
   })
 
   it('round-trips an empty status list', () => {

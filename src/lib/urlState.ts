@@ -1,7 +1,7 @@
 // ABOUTME: Stores the browse filters in the URL hash so views can be bookmarked and navigated back to.
 // ABOUTME: Lists are "|"-separated because NPR tag names contain commas and ampersands.
 
-import { DEFAULT_FILTERS, STATUS_FILTERS, type Filters, type StatusFilter } from './filters.ts'
+import { DEFAULT_FILTERS, STATUS_FILTERS, type Filters, type StatusFilter, type TagMatch } from './filters.ts'
 
 const LIST_SEPARATOR = '|'
 
@@ -21,6 +21,11 @@ function isDefaultStatuses(statuses: StatusFilter[]): boolean {
   return joinList(canonicalStatuses(statuses)) === joinList(DEFAULT_FILTERS.statuses)
 }
 
+/** Matching any tag only differs from matching all of them when two or more tags are selected. */
+function canonicalTagMatch(tagMatch: TagMatch, tags: string[]): TagMatch {
+  return tagMatch === 'any' && new Set(tags).size >= 2 ? 'any' : DEFAULT_FILTERS.tagMatch
+}
+
 /** The hash for these filters, including the leading "#", or "" for the default filters. */
 export function filtersToHash(filters: Filters): string {
   const params = new URLSearchParams()
@@ -29,6 +34,9 @@ export function filtersToHash(filters: Filters): string {
   }
   if (filters.tags.length > 0) {
     params.set('tags', joinList([...new Set(filters.tags)].sort()))
+  }
+  if (canonicalTagMatch(filters.tagMatch, filters.tags) === 'any') {
+    params.set('tagMatch', 'any')
   }
   if (!isDefaultStatuses(filters.statuses)) {
     params.set('status', joinList(canonicalStatuses(filters.statuses)))
@@ -46,10 +54,12 @@ export function filtersFromHash(hash: string): Filters {
   const years = params.get('years')
   const tags = params.get('tags')
   const status = params.get('status')
+  const tagList = tags === null ? DEFAULT_FILTERS.tags : splitList(tags)
 
   return {
     years: years === null ? DEFAULT_FILTERS.years : splitList(years).filter((y) => /^\d+$/.test(y)).map(Number),
-    tags: tags === null ? DEFAULT_FILTERS.tags : splitList(tags),
+    tags: tagList,
+    tagMatch: canonicalTagMatch(params.get('tagMatch') === 'any' ? 'any' : 'all', tagList),
     statuses:
       status === null
         ? DEFAULT_FILTERS.statuses
