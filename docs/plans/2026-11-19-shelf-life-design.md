@@ -107,6 +107,10 @@ NULL = not rated; 0 = explicit zero stars.
 - **Views:** Grid (covers + title/author, status badge) and List (thumbnail,
   title, author, year, tags, status). Toggle remembered per device
   (localStorage, wrapped in try/catch).
+- **Status styling** on cards and rows (see `2026-11-30-status-styling.md`):
+  read covers fade; dismissed covers go black-and-white and fade further,
+  with grey title and author; status badges are colored pills (blue want to
+  read, green read, grey dismissed). Quick-mark buttons are never faded.
 - **Quick-mark buttons** on every card/row: Want · Read · Dismiss. Tap to set;
   tap the active one to unmark. Quick "Read" sets no date/rating.
 - **Optimistic updates** with rollback + visible error on failure.
@@ -239,9 +243,8 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
   also has audiobook durations; ISBNdb is paid. Likely shape: `page_count` +
   source on `books`, filled by a separate weekly job with retries (not the
   import transaction), shown on cards/details with a length filter.
-- **Status styling** — color-code books by status in the grid and list:
-  grey out dismissed and read books, each in a distinct style, and visually
-  mark books on hold in Libby/library once that status exists.
+- **On-hold styling** — once the library hold status exists, give it its own
+  pill color (status styling for the other statuses is done).
 - **Stats** — graphs/charts of what's been read: types of books (tags),
   reading over time, etc. Relies on `date_read` and tags; SQL views are the
   likely backing.
