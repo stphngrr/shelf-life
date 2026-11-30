@@ -94,6 +94,7 @@ describe('row level security', () => {
       )
 
       expect(grants).toEqual([
+        { grantee: 'authenticated', table_name: 'book_notes', privileges: 'DELETE,INSERT,SELECT,UPDATE' },
         { grantee: 'authenticated', table_name: 'book_statuses', privileges: 'DELETE,INSERT,SELECT,UPDATE' },
         { grantee: 'authenticated', table_name: 'books', privileges: 'SELECT' },
         { grantee: 'authenticated', table_name: 'list_entries', privileges: 'SELECT' },

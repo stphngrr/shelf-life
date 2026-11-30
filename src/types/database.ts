@@ -26,7 +26,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "book_statuses": {
+            "book_notes": {
+                  Row: {
+                    "book_id": string,"note": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "book_id": string,"note": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "book_id"?: string,"note"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "book_notes_book_id_fkey"
+      columns: ["book_id"]
+isOneToOne: false
+      referencedRelation: "books"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"book_statuses": {
                   Row: {
                     "book_id": string,"date_read": string | null,"rating_quarters": number | null,"read_format": Database["public"]['Enums']["read_format"] | null,"status": Database["public"]['Enums']["book_status"],"updated_at": string,"user_id": string
                   }
