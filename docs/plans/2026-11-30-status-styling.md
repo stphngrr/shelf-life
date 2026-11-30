@@ -13,9 +13,8 @@ waits for the library hold status).
 - Dismissed: cover black-and-white at 40% opacity; title and author in
   `gray-500` (kept at ≥4.5:1 contrast on white rather than a lighter grey).
 - Want to read and unmarked: unchanged, full color.
-- Status badge becomes a colored pill wherever it appears (cards, rows, the
-  detail panel): Want to read blue, Read green, Dismissed grey. Its text is
-  unchanged ("Read · ★ 3.75").
+- Status badge on cards and rows becomes a colored pill: Want to read blue,
+  Read green, Dismissed grey. Its text is unchanged ("Read · ★ 3.75").
 - Quick-mark buttons are never faded: they must look as tappable as they are.
 - Later, with the library hold status: its own pill color and no fading.
 

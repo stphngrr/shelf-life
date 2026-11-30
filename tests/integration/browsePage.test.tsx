@@ -319,6 +319,35 @@ describe('browsing and marking books', () => {
     })
   })
 
+  describe('styling books by status', () => {
+    beforeEach(async () => {
+      await runImport(fixtureEntries)
+      window.history.replaceState(null, '', '/#status=unmarked%7Cwant_to_read%7Cread%7Cdismissed')
+    })
+
+    function presentedStatus(title: string) {
+      return screen.getByRole('article', { name: title }).getAttribute('data-status')
+    }
+
+    it.each(['Grid', 'List'])('marks each card with its status in the %s view, following quick marks', async (view) => {
+      const user = await renderPage()
+      await user.click(within(screen.getByRole('group', { name: 'View' })).getByRole('button', { name: view }))
+      expect(presentedStatus('Baldwin: A Love Story')).toBeNull()
+
+      await user.click(card('Baldwin: A Love Story').getByRole('button', { name: 'Want' }))
+      await user.click(card('A Book of Maps for You').getByRole('button', { name: 'Read' }))
+      await user.click(card('Vulture').getByRole('button', { name: 'Dismiss' }))
+
+      expect(presentedStatus('Baldwin: A Love Story')).toBe('want_to_read')
+      expect(presentedStatus('A Book of Maps for You')).toBe('read')
+      expect(presentedStatus('Vulture')).toBe('dismissed')
+      expect(presentedStatus('An Oral History of Atlantis: Stories')).toBeNull()
+
+      await user.click(card('Vulture').getByRole('button', { name: 'Dismiss' }))
+      expect(presentedStatus('Vulture')).toBeNull()
+    })
+  })
+
   it('switches to the list view and remembers it on this device', async () => {
     await runImport(fixtureEntries)
     const user = await renderPage()

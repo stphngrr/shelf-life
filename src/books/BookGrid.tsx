@@ -5,6 +5,7 @@ import type { BookStatus } from '../types/catalog.ts'
 import { BookCover } from './BookCover.tsx'
 import { QuickMarkButtons } from './QuickMarkButtons.tsx'
 import { StatusBadge } from './StatusBadge.tsx'
+import { STATUS_COVER_CLASSES, STATUS_TEXT_CLASSES } from './statusStyles.ts'
 import type { BrowseBook } from './useBooks.ts'
 
 /** Props shared by every way of showing a set of books. */
@@ -19,12 +20,12 @@ export function BookGrid({ books, onToggleStatus, onOpen }: BookViewProps) {
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
       {books.map((book) => (
         <li key={book.entryId}>
-          <article aria-label={book.title} className="flex h-full flex-col gap-2">
+          <article aria-label={book.title} data-status={book.status?.status} className="group flex h-full flex-col gap-2">
             <button type="button" onClick={() => onOpen(book)} className="flex flex-col gap-2 text-left">
-              <BookCover url={book.coverUrl} className="aspect-[2/3] w-full rounded" />
-              <span className="line-clamp-2 text-sm font-semibold">{book.title}</span>
+              <BookCover url={book.coverUrl} className={`aspect-[2/3] w-full rounded ${STATUS_COVER_CLASSES}`} />
+              <span className={`line-clamp-2 text-sm font-semibold ${STATUS_TEXT_CLASSES}`}>{book.title}</span>
             </button>
-            <p className="line-clamp-1 text-xs text-gray-600">{book.author}</p>
+            <p className={`line-clamp-1 text-xs text-gray-600 ${STATUS_TEXT_CLASSES}`}>{book.author}</p>
             <StatusBadge status={book.status} />
             <div className="mt-auto">
               <QuickMarkButtons current={book.status?.status ?? null} onToggle={(status) => onToggleStatus(book, status)} />
