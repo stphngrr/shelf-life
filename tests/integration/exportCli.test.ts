@@ -51,7 +51,7 @@ describe('export CLI', () => {
 
     const [fileName] = readdirSync(outDir)
     const path = join(outDir, fileName)
-    expect(result).toEqual({ code: 0, stdout: `Exported 1 status to ${path}\n`, stderr: '' })
+    expect(result).toEqual({ code: 0, stdout: `Exported 1 status and 0 notes to ${path}\n`, stderr: '' })
     expect(fileName).toBe(`${before.toISOString().slice(0, 10)}.json`)
     const contents = readFileSync(path, 'utf8')
     expect(contents.endsWith('}\n')).toBe(true)

@@ -1,9 +1,9 @@
-// ABOUTME: Integration tests for exporting every reading status with enough book detail to restore it.
+// ABOUTME: Integration tests for exporting every reading status and note with enough book detail to restore them.
 // ABOUTME: Runs the real export query against the local database with fixture books and test users.
 
 import type { User } from '@supabase/supabase-js'
 import pg from 'pg'
-import { exportStatuses } from '../../scripts/export/exportStatuses.ts'
+import { exportReaderData } from '../../scripts/export/exportReaderData.ts'
 import { fixtureEntries, NPR_LIST, runImport } from './catalogFixtures.ts'
 import { createTestUser, resetDatabase, sql } from './supabase.ts'
 
@@ -18,13 +18,13 @@ async function runExport(now: Date) {
   const client = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL })
   await client.connect()
   try {
-    return await exportStatuses(client, now)
+    return await exportReaderData(client, now)
   } finally {
     await client.end()
   }
 }
 
-describe('exportStatuses', () => {
+describe('exportReaderData', () => {
   const NOW = new Date('2026-11-30T10:00:00Z')
   let reader: User
   let otherReader: User
@@ -35,8 +35,44 @@ describe('exportStatuses', () => {
     ;[{ user: reader }, { user: otherReader }] = [await createTestUser(), await createTestUser()]
   })
 
-  it('exports nothing but the timestamp when no one has marked a book', async () => {
-    expect(await runExport(NOW)).toEqual({ exportedAt: '2026-11-30T10:00:00.000Z', statuses: [] })
+  it('exports nothing but the timestamp when no one has marked or noted a book', async () => {
+    expect(await runExport(NOW)).toEqual({ exportedAt: '2026-11-30T10:00:00.000Z', statuses: [], notes: [] })
+  })
+
+  it('exports each note with the book, including notes on books with no status', async () => {
+    const baldwin = await bookId('2025:31')
+    const maps = await bookId('2025:1')
+    await sql(
+      `insert into public.book_notes (user_id, book_id, note, updated_at)
+       values ($1, $2, 'Mom recommended this.', '2026-11-03T07:15:00Z'),
+              ($3, $4, 'For the kids.', '2026-11-04T07:15:00Z')`,
+      [reader.id, baldwin, otherReader.id, maps],
+    )
+
+    const { statuses, notes } = await runExport(NOW)
+
+    expect(statuses).toEqual([])
+    const baldwinNote = {
+      userEmail: reader.email,
+      title: 'Baldwin: A Love Story',
+      author: 'Nicholas Boggs',
+      isbn13: '9780374178710',
+      isbn10: '0374178712',
+      listEntries: [{ list: NPR_LIST, sourceKey: '2025:31', year: 2025 }],
+      note: 'Mom recommended this.',
+      updatedAt: '2026-11-03T07:15:00.000Z',
+    }
+    const mapsNote = {
+      userEmail: otherReader.email,
+      title: 'A Book of Maps for You',
+      author: 'Lourdes Heuer, illustrated by Maxwell Eaton III',
+      isbn13: '9780823455706',
+      isbn10: '082345570X',
+      listEntries: [{ list: NPR_LIST, sourceKey: '2025:1', year: 2025 }],
+      note: 'For the kids.',
+      updatedAt: '2026-11-04T07:15:00.000Z',
+    }
+    expect(notes).toEqual(reader.email! < otherReader.email! ? [baldwinNote, mapsNote] : [mapsNote, baldwinNote])
   })
 
   it('exports each status with the book, its list entries, and the read details', async () => {

@@ -1,11 +1,11 @@
-// ABOUTME: Command-line entry point that exports every reading status to a dated JSON file.
+// ABOUTME: Command-line entry point that exports every reading status and note to a dated JSON file.
 // ABOUTME: Usage: node scripts/export.ts --out <dir>; requires SUPABASE_DB_URL. Writes <dir>/<UTC date>.json.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import pg from 'pg'
 import { databaseClientConfig } from './catalog/databaseConnection.ts'
-import { exportStatuses } from './export/exportStatuses.ts'
+import { exportReaderData } from './export/exportReaderData.ts'
 import { requireEnv } from './requireEnv.ts'
 
 const USAGE = 'Usage: node scripts/export.ts --out <dir>'
@@ -32,7 +32,7 @@ async function main(): Promise<void> {
   await db.connect()
   let exported
   try {
-    exported = await exportStatuses(db, now)
+    exported = await exportReaderData(db, now)
   } finally {
     await db.end()
   }
@@ -40,8 +40,11 @@ async function main(): Promise<void> {
   mkdirSync(outDir, { recursive: true })
   const path = join(outDir, `${now.toISOString().slice(0, 10)}.json`)
   writeFileSync(path, `${JSON.stringify(exported, null, 2)}\n`)
-  const count = exported.statuses.length
-  console.log(`Exported ${count} ${count === 1 ? 'status' : 'statuses'} to ${path}`)
+  const { statuses, notes } = exported
+  console.log(
+    `Exported ${statuses.length} ${statuses.length === 1 ? 'status' : 'statuses'} and ` +
+      `${notes.length} ${notes.length === 1 ? 'note' : 'notes'} to ${path}`,
+  )
 }
 
 main().catch((error: unknown) => {
