@@ -43,9 +43,9 @@ describe('exportStatuses', () => {
     const baldwin = await bookId('2025:31')
     const maps = await bookId('2025:1')
     await sql(
-      `insert into public.book_statuses (user_id, book_id, status, date_read, rating_quarters, updated_at)
-       values ($1, $2, 'read', '2025-06-14', 15, '2026-11-01T08:30:00Z'),
-              ($1, $3, 'want_to_read', null, null, '2026-11-02T09:00:00Z')`,
+      `insert into public.book_statuses (user_id, book_id, status, date_read, rating_quarters, read_format, updated_at)
+       values ($1, $2, 'read', '2025-06-14', 15, 'audiobook', '2026-11-01T08:30:00Z'),
+              ($1, $3, 'want_to_read', null, null, null, '2026-11-02T09:00:00Z')`,
       [reader.id, baldwin, maps],
     )
 
@@ -62,6 +62,7 @@ describe('exportStatuses', () => {
         status: 'want_to_read',
         dateRead: null,
         ratingQuarters: null,
+        readFormat: null,
         updatedAt: '2026-11-02T09:00:00.000Z',
       },
       {
@@ -74,6 +75,7 @@ describe('exportStatuses', () => {
         status: 'read',
         dateRead: '2025-06-14',
         ratingQuarters: 15,
+        readFormat: 'audiobook',
         updatedAt: '2026-11-01T08:30:00.000Z',
       },
     ])

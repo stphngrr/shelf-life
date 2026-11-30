@@ -2,7 +2,7 @@
 // ABOUTME: Books are identified by title, author, ISBNs, and their list entries' source keys, never by database id.
 
 import type pg from 'pg'
-import type { BookStatus } from '../../src/types/catalog.ts'
+import type { BookStatus, ReadFormat } from '../../src/types/catalog.ts'
 
 export interface ExportedListEntry {
   list: string
@@ -20,6 +20,7 @@ export interface ExportedStatus {
   status: BookStatus
   dateRead: string | null
   ratingQuarters: number | null
+  readFormat: ReadFormat | null
   updatedAt: string
 }
 
@@ -38,6 +39,7 @@ interface StatusRow {
   status: BookStatus
   date_read: string | null
   rating_quarters: number | null
+  read_format: ReadFormat | null
   updated_at: Date
 }
 
@@ -51,7 +53,7 @@ const STATUSES_QUERY = `
              where e.book_id = b.id),
            '[]'::json
          ) as list_entries,
-         s.status, s.date_read::text as date_read, s.rating_quarters, s.updated_at
+         s.status, s.date_read::text as date_read, s.rating_quarters, s.read_format, s.updated_at
     from public.book_statuses s
     join public.books b on b.id = s.book_id
     join auth.users u on u.id = s.user_id
@@ -71,6 +73,7 @@ export async function exportStatuses(db: pg.ClientBase, now: Date): Promise<Stat
       status: row.status,
       dateRead: row.date_read,
       ratingQuarters: row.rating_quarters,
+      readFormat: row.read_format,
       updatedAt: row.updated_at.toISOString(),
     })),
   }
