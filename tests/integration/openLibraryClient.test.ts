@@ -1,50 +1,35 @@
 // ABOUTME: Integration tests for the Open Library client used to find books' page counts.
 // ABOUTME: A local HTTP server replays real recorded Open Library responses, as the NPR import tests do with NPR's feed.
 
-import { readFileSync } from 'node:fs'
-import { createServer, type IncomingMessage, type Server } from 'node:http'
+import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createOpenLibraryClient, OPEN_LIBRARY_USER_AGENT } from '../../scripts/openLibrary/client.ts'
+import { RECORDED_ISBNS, startOpenLibraryServer, type OpenLibraryServer } from './openLibraryServer.ts'
 
-const recorded = (name: string) => readFileSync(new URL(`../fixtures/open-library/${name}`, import.meta.url), 'utf8')
-
-const BALDWIN = '9780374178710'
-const BOOK_OF_MAPS = '9780823455706'
-const VULTURE = '9798889660958'
-const WIDE_WIDE_SEA = '9780385544764'
+const BALDWIN = RECORDED_ISBNS.edition688
+const BOOK_OF_MAPS = RECORDED_ISBNS.edition40
+const VULTURE = RECORDED_ISBNS.unknown
+const WIDE_WIDE_SEA = RECORDED_ISBNS.median400
 
 describe('Open Library client', () => {
-  let server: Server
+  let openLibrary: OpenLibraryServer
   let baseUrl: string
-  let requests: IncomingMessage[]
-  /** Answers for the next requests, in order, before falling back to the recorded responses. */
-  let scripted: { status: number; body: string }[]
+  let requests: OpenLibraryServer['requests']
+  let scripted: OpenLibraryServer['scripted']
 
   beforeAll(async () => {
-    server = createServer((request, response) => {
-      requests.push(request)
-      const next = scripted.shift()
-      if (next) return response.writeHead(next.status, { 'content-type': 'application/json' }).end(next.body)
-      const url = new URL(request.url!, 'http://localhost')
-      const json = (body: string) => response.writeHead(200, { 'content-type': 'application/json' }).end(body)
-      if (url.pathname === '/api/books') return json(recorded('books-batch.json'))
-      if (url.pathname === '/search.json' && url.searchParams.get('isbn') === WIDE_WIDE_SEA) {
-        return json(recorded('search-median.json'))
-      }
-      if (url.pathname === '/search.json') return json(recorded('search-none.json'))
-      response.writeHead(404).end()
-    })
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+    openLibrary = await startOpenLibraryServer()
+    baseUrl = openLibrary.url
   })
 
   afterAll(async () => {
-    await new Promise((resolve) => server.close(resolve))
+    await openLibrary.close()
   })
 
   beforeEach(() => {
-    requests = []
-    scripted = []
+    openLibrary.reset()
+    requests = openLibrary.requests
+    scripted = openLibrary.scripted
   })
 
   function client(overrides: Partial<Parameters<typeof createOpenLibraryClient>[0]> = {}) {
