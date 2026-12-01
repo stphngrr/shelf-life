@@ -21,12 +21,13 @@ describe('filtersToHash', () => {
           tags: ['poetry', 'fiction'],
           tagMatch: 'any',
           excludedTags: ['rather long', 'kids’ books'],
+          lengths: ['unknown', 'short'],
           statuses: ['read'],
           search: 'baldwin',
         }),
       ),
     ).toBe(
-      '#years=2023%7C2024&tags=fiction%7Cpoetry&tagMatch=any&notTags=kids%E2%80%99+books%7Crather+long&status=read&q=baldwin',
+      '#years=2023%7C2024&tags=fiction%7Cpoetry&tagMatch=any&notTags=kids%E2%80%99+books%7Crather+long&length=short%7Cunknown&status=read&q=baldwin',
     )
   })
 
@@ -101,6 +102,16 @@ describe('filtersFromHash', () => {
 
   it('ignores empty excluded tags', () => {
     expect(filtersFromHash('#notTags=%7Cpoetry%7C').excludedTags).toEqual(['poetry'])
+  })
+
+  it('round-trips chosen lengths', () => {
+    const original = filters({ lengths: ['medium', 'long'] })
+
+    expect(filtersFromHash(filtersToHash(original))).toEqual(original)
+  })
+
+  it('ignores unknown lengths', () => {
+    expect(filtersFromHash('#length=long%7Cepic').lengths).toEqual(['long'])
   })
 
   it('round-trips an empty status list', () => {

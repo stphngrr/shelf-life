@@ -45,6 +45,13 @@ describe('BookList', () => {
     expect(hacienda.getByText('fiction · the dark side')).toBeInTheDocument()
   })
 
+  it('shows the page count when it is known', () => {
+    renderList([book({ pageCount: 320 }), book({ entryId: 'e-2', bookId: 'b-2', title: 'Unknown Length' })])
+
+    expect(row('The Hacienda').getByText('320 pages')).toBeInTheDocument()
+    expect(row('Unknown Length').queryByText(/pages/)).toBeNull()
+  })
+
   it('shows a small cover', () => {
     renderList([book()])
 

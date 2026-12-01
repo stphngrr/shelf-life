@@ -54,6 +54,28 @@ describe('FilterBar', () => {
     expect(onChange).toHaveBeenCalledWith(filters({ years: [2023] }))
   })
 
+  it('offers length bands, with none chosen by default', () => {
+    renderBar()
+
+    const lengths = within(screen.getByRole('group', { name: 'Length' })).getAllByRole('button')
+    expect(lengths.map((button) => [button.textContent, button.getAttribute('aria-pressed')])).toEqual([
+      ['Short (under 250)', 'false'],
+      ['Medium (250–399)', 'false'],
+      ['Long (400+)', 'false'],
+      ['Unknown length', 'false'],
+    ])
+  })
+
+  it('chooses and unchooses lengths', async () => {
+    const { onChange, user } = renderBar(filters({ lengths: ['long'] }))
+
+    await user.click(chip('Short (under 250)', 'Length'))
+    await user.click(chip('Long (400+)', 'Length'))
+
+    expect(onChange).toHaveBeenNthCalledWith(1, filters({ lengths: ['long', 'short'] }))
+    expect(onChange).toHaveBeenNthCalledWith(2, filters({ lengths: [] }))
+  })
+
   it('moves a tapped tag along off, included, excluded, and off again', async () => {
     const { onChange, user } = renderBar(filters({ tags: ['fiction'], excludedTags: ['kids’ books'] }))
 

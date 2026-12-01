@@ -32,6 +32,7 @@ export function BookList({ books, onToggleStatus, onOpen }: BookViewProps) {
               <p className={`truncate text-xs text-gray-600 ${STATUS_TEXT_CLASSES}`}>{book.author}</p>
               <p className="flex gap-2 text-xs text-gray-500">
                 <span>{book.year}</span>
+                {book.pageCount !== null && <span className="shrink-0">{book.pageCount} pages</span>}
                 <span className="truncate">{book.tags.join(' · ')}</span>
               </p>
               <div className="flex items-center gap-2">

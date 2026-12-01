@@ -65,6 +65,12 @@ describe('BookDetails', () => {
     expect(screen.getByText('biography & memoir · identity & culture')).toBeInTheDocument()
   })
 
+  it('adds the page count to the year and edition when it is known', () => {
+    renderDetails({ book: book({ pageCount: 688 }) })
+
+    expect(screen.getByText('2025 · fall · 688 pages')).toBeInTheDocument()
+  })
+
   it('names the reviewers', () => {
     renderDetails()
 

@@ -1,5 +1,5 @@
 // ABOUTME: Decides which books match the browse filters: years, tags, status, and text search.
-// ABOUTME: Years combine with OR, tags with AND or OR as chosen, excluded tags never; search respects tags and status.
+// ABOUTME: Years and lengths combine with OR, tags with AND or OR as chosen, excluded tags never; search respects all but years.
 
 import type { BookStatus, CatalogItem, StatusRecord } from '../types/catalog.ts'
 
@@ -7,6 +7,18 @@ import type { BookStatus, CatalogItem, StatusRecord } from '../types/catalog.ts'
 export type StatusFilter = BookStatus | 'unmarked'
 
 export const STATUS_FILTERS: readonly StatusFilter[] = ['unmarked', 'want_to_read', 'on_hold', 'read', 'dismissed']
+
+/** A book's length band by page count; unknown when Open Library has no count for it. */
+export type LengthFilter = 'short' | 'medium' | 'long' | 'unknown'
+
+export const LENGTH_FILTERS: readonly LengthFilter[] = ['short', 'medium', 'long', 'unknown']
+
+/** Short is under 250 pages, medium 250–399, long 400 or more. */
+export function bookLength(pageCount: number | null): LengthFilter {
+  if (pageCount === null) return 'unknown'
+  if (pageCount < 250) return 'short'
+  return pageCount < 400 ? 'medium' : 'long'
+}
 
 /** Whether a book must have every selected tag, or any one of them. */
 export type TagMatch = 'all' | 'any'
@@ -19,6 +31,8 @@ export interface Filters {
   tagMatch: TagMatch
   /** Excluded tags; a book with any of them never matches. A tag is never both included and excluded. */
   excludedTags: string[]
+  /** Selected lengths; empty means every length. */
+  lengths: LengthFilter[]
   /** Selected statuses; empty means all statuses. */
   statuses: StatusFilter[]
   search: string
@@ -29,11 +43,12 @@ export const DEFAULT_FILTERS: Filters = {
   tags: [],
   tagMatch: 'all',
   excludedTags: [],
+  lengths: [],
   statuses: ['unmarked', 'want_to_read', 'on_hold', 'read'],
   search: '',
 }
 
-export type FilterableBook = Pick<CatalogItem, 'title' | 'author' | 'year' | 'tags'> & {
+export type FilterableBook = Pick<CatalogItem, 'title' | 'author' | 'year' | 'tags' | 'pageCount'> & {
   /** The reader's status for the book, or null when unmarked. */
   status: Pick<StatusRecord, 'status'> | null
   /** The reader's note on the book, or null when there is none; search looks in it too. */
@@ -60,6 +75,7 @@ export function matchesFilters(book: FilterableBook, filters: Filters): boolean 
   }
 
   if (!matchesTags(book.tags, filters)) return false
+  if (filters.lengths.length > 0 && !filters.lengths.includes(bookLength(book.pageCount))) return false
 
   return isStatusIncluded(filters.statuses, book.status?.status ?? 'unmarked')
 }

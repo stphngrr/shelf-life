@@ -350,6 +350,25 @@ describe('browsing and marking books', () => {
     })
   })
 
+  it('narrows the books by length, recording it in the URL', async () => {
+    await runImport(fixtureEntries)
+    await sql(
+      `update public.books set page_count = case title when 'Baldwin: A Love Story' then 688 else 40 end
+        where title in ('Baldwin: A Love Story', 'A Book of Maps for You')`,
+    )
+    const user = await renderPage()
+    const lengths = within(screen.getByRole('group', { name: 'Length' }))
+
+    await user.click(lengths.getByRole('button', { name: 'Long (400+)' }))
+    expect(screen.getByRole('status')).toHaveTextContent('1 book')
+    expect(screen.getByRole('article', { name: 'Baldwin: A Love Story' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#length=long')
+
+    await user.click(lengths.getByRole('button', { name: 'Unknown length' }))
+    expect(screen.getByRole('status')).toHaveTextContent('25 books')
+    expect(screen.queryByRole('article', { name: 'A Book of Maps for You' })).toBeNull()
+  })
+
   it('switches to the list view and remembers it on this device', async () => {
     await runImport(fixtureEntries)
     const user = await renderPage()

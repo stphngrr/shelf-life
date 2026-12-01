@@ -1,7 +1,15 @@
 // ABOUTME: Stores the browse filters in the URL hash so views can be bookmarked and navigated back to.
 // ABOUTME: Lists are "|"-separated because NPR tag names contain commas and ampersands.
 
-import { DEFAULT_FILTERS, STATUS_FILTERS, type Filters, type StatusFilter, type TagMatch } from './filters.ts'
+import {
+  DEFAULT_FILTERS,
+  LENGTH_FILTERS,
+  STATUS_FILTERS,
+  type Filters,
+  type LengthFilter,
+  type StatusFilter,
+  type TagMatch,
+} from './filters.ts'
 
 const LIST_SEPARATOR = '|'
 
@@ -41,6 +49,9 @@ export function filtersToHash(filters: Filters): string {
   if (filters.excludedTags.length > 0) {
     params.set('notTags', joinList([...new Set(filters.excludedTags)].sort()))
   }
+  if (filters.lengths.length > 0) {
+    params.set('length', joinList(LENGTH_FILTERS.filter((length) => filters.lengths.includes(length))))
+  }
   if (!isDefaultStatuses(filters.statuses)) {
     params.set('status', joinList(canonicalStatuses(filters.statuses)))
   }
@@ -68,6 +79,10 @@ export function filtersFromHash(hash: string): Filters {
     tags: tagList,
     tagMatch: canonicalTagMatch(params.get('tagMatch') === 'any' ? 'any' : 'all', tagList),
     excludedTags,
+    lengths:
+      params.get('length') === null
+        ? DEFAULT_FILTERS.lengths
+        : LENGTH_FILTERS.filter((length) => splitList(params.get('length')!).includes(length as LengthFilter)),
     statuses:
       status === null
         ? DEFAULT_FILTERS.statuses

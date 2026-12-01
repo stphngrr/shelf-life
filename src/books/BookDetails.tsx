@@ -115,7 +115,11 @@ export function BookDetails({ book, detail, onToggleStatus, onUpdateReadDetails,
             {book.title}
           </h2>
           <p className="text-gray-700">{book.author}</p>
-          <p className="text-sm text-gray-500">{book.edition ? `${book.year} · ${book.edition}` : book.year}</p>
+          <p className="text-sm text-gray-500">
+            {[book.year, book.edition, book.pageCount === null ? null : `${book.pageCount} pages`]
+              .filter((part) => part !== null)
+              .join(' · ')}
+          </p>
           <p className="text-sm text-gray-500">{book.tags.join(' · ')}</p>
           {book.removedFromSource && <p className="text-sm text-amber-700">No longer on NPR’s list.</p>}
         </div>

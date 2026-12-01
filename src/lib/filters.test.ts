@@ -1,8 +1,9 @@
 // ABOUTME: Tests for matching books against the browse filters: years, tags, status, and search.
-// ABOUTME: Years combine with OR, tags with AND unless set to match any, excluded tags never; search spans all years.
+// ABOUTME: Years and lengths combine with OR, tags with AND unless set to match any, excluded tags never; search spans all years.
 
 import type { BookStatus } from '../types/catalog.ts'
 import {
+  bookLength,
   cycleTag,
   DEFAULT_FILTERS,
   filterBooks,
@@ -22,6 +23,7 @@ function book({ status = null, ...overrides }: BookOverrides = {}): FilterableBo
     year: 2024,
     tags: ['fiction'],
     note: null,
+    pageCount: 300,
     ...overrides,
     status: status ? { status } : null,
   }
@@ -38,6 +40,7 @@ describe('DEFAULT_FILTERS', () => {
       tags: [],
       tagMatch: 'all',
       excludedTags: [],
+      lengths: [],
       statuses: ['unmarked', 'want_to_read', 'on_hold', 'read'],
       search: '',
     })
@@ -93,6 +96,41 @@ describe('tag filter', () => {
       expect(matchesFilters(mystery, filters({ ...anyTag, years: [2013] }))).toBe(false)
       expect(matchesFilters(book({ ...mystery, status: 'dismissed' }), filters({ ...anyTag }))).toBe(false)
     })
+  })
+})
+
+describe('bookLength', () => {
+  it.each([
+    [10, 'short'],
+    [249, 'short'],
+    [250, 'medium'],
+    [399, 'medium'],
+    [400, 'long'],
+    [1200, 'long'],
+    [null, 'unknown'],
+  ] as const)('calls %s pages %s', (pageCount, length) => {
+    expect(bookLength(pageCount)).toBe(length)
+  })
+})
+
+describe('length filter', () => {
+  it('shows every length when none is chosen', () => {
+    expect(matchesFilters(book({ pageCount: null }), filters({ lengths: [] }))).toBe(true)
+  })
+
+  it('matches any of the chosen lengths', () => {
+    const chosen = filters({ lengths: ['short', 'unknown'] })
+
+    expect(matchesFilters(book({ pageCount: 180 }), chosen)).toBe(true)
+    expect(matchesFilters(book({ pageCount: null }), chosen)).toBe(true)
+    expect(matchesFilters(book({ pageCount: 320 }), chosen)).toBe(false)
+  })
+
+  it('still applies while searching', () => {
+    const baldwin = book({ title: 'Baldwin: A Love Story', pageCount: 688 })
+
+    expect(matchesFilters(baldwin, filters({ search: 'baldwin', lengths: ['short'] }))).toBe(false)
+    expect(matchesFilters(baldwin, filters({ search: 'baldwin', lengths: ['long'] }))).toBe(true)
   })
 })
 

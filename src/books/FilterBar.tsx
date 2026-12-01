@@ -1,4 +1,4 @@
-// ABOUTME: Filter controls for browsing: search, year, status, and tag chips (include or exclude), result count, clear.
+// ABOUTME: Filter controls for browsing: search, status, year, length, and tag chips (include or exclude), count, clear.
 // ABOUTME: Controlled by its parent, which keeps the filters in the URL.
 
 import type { ReactNode } from 'react'
@@ -7,8 +7,10 @@ import {
   STATUS_FILTERS,
   cycleTag,
   isStatusIncluded,
+  LENGTH_FILTERS,
   toggleStatusFilter,
   type Filters,
+  type LengthFilter,
   type TagMatch,
 } from '../lib/filters.ts'
 import { STATUS_LABELS } from '../lib/statusLabels.ts'
@@ -23,6 +25,13 @@ interface FilterBarProps {
   onChange: (next: Filters, options?: FilterUpdateOptions) => void
   /** Extra controls shown beside the result count, such as the view toggle. */
   actions?: ReactNode
+}
+
+const LENGTH_LABELS: Record<LengthFilter, string> = {
+  short: 'Short (under 250)',
+  medium: 'Medium (250–399)',
+  long: 'Long (400+)',
+  unknown: 'Unknown length',
 }
 
 function toggled<T>(values: T[], value: T): T[] {
@@ -166,6 +175,17 @@ export function FilterBar({ filters, years, tags, resultCount, onChange, actions
             label={String(year)}
             pressed={filters.years.includes(year)}
             onClick={() => onChange({ ...filters, years: toggled(filters.years, year) })}
+          />
+        ))}
+      </ChipGroup>
+
+      <ChipGroup name="Length">
+        {LENGTH_FILTERS.map((length) => (
+          <ToggleChip
+            key={length}
+            label={LENGTH_LABELS[length]}
+            pressed={filters.lengths.includes(length)}
+            onClick={() => onChange({ ...filters, lengths: toggled(filters.lengths, length) })}
           />
         ))}
       </ChipGroup>
