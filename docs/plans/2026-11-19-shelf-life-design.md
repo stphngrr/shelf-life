@@ -77,6 +77,12 @@ shows a clear "backend paused — restore it in the Supabase dashboard" message.
 `status = 'read'`. No row = unmarked. (See
 `2026-11-30-hold-status-and-read-format.md`.)
 
+**Page counts** — `books.page_count` (null = unknown), `page_count_source`
+(`open_library_edition` or `open_library_median`), and `page_count_checked_at`,
+filled by `scripts/fill-page-counts.ts` from Open Library by ISBN only
+(`lengths.yml`, weekly the day after the import; unknown books rechecked at
+most every 30 days). (See `2026-11-30-book-length.md`.)
+
 **`book_notes`** — `user_id`, `book_id` (composite PK), `note text` (not
 blank, at most 10,000 characters), `updated_at`. A note belongs to the book,
 not its status, so any book can have one and it survives unmarking; clearing
@@ -107,8 +113,9 @@ NULL = not rated; 0 = explicit zero stars.
   shown once two or more are included; a book with any excluded tag never
   matches; on phones, chosen tags repeat in their own row — see
   `2026-11-30-tag-match-toggle.md` and `2026-11-30-not-tags.md`), Status
-  (multi-select; default all but dismissed), search over titles, authors, and
-  the reader's notes, result count, clear filters.
+  (multi-select; default all but dismissed), Length (Short under 250 · Medium
+  250–399 · Long 400+ · Unknown; OR, none = all), search over titles,
+  authors, and the reader's notes, result count, clear filters.
 - **Search spans all years** regardless of the year selection; tag and
   status filters still apply to search results.
 - **URL state:** filters encoded in the hash, e.g.
@@ -187,6 +194,8 @@ Idempotent.
   publishable key; fails loudly if unreachable. If the repo's last commit is >30 days old, commits
   `heartbeat.txt` so GitHub doesn't disable scheduled workflows (60-day rule).
 - `import.yml` — weekly + manual `workflow_dispatch`: runs the NPR import.
+- `lengths.yml` — weekly (the day after the import) + manual: fills in page
+  counts from Open Library.
 - `export.yml` — weekly: dumps `book_statuses` and `book_notes` joined with
   title/author/ISBNs to a dated JSON file committed to private
   `stphngrr/shelf-life-data`.
@@ -250,14 +259,4 @@ or export with Goodreads/StoryGraph; custom tags/shelves.
 
 ## 10. Future features backlog
 
-- **Book length from other sources** — NPR's feed has no length. Investigated
-  2026-11-30 on an 80-book sample: Open Library (free, no key, CC0) had a page
-  count for ~84% via ISBN (exact edition, else the median across the work's
-  editions, which was within 10% of the edition's own count 12 of 15 times),
-  but 0 of 7 brand-new 2026 books; title-only search returned wrong books, so
-  match by ISBN only. Requests took 2–4 s and the site briefly timed out.
-  Google Books likely covers new releases better but needs our own API key
-  (keyless quota was exhausted) and a terms check; Hardcover (personal token)
-  also has audiobook durations; ISBNdb is paid. Likely shape: `page_count` +
-  source on `books`, filled by a separate weekly job with retries (not the
-  import transaction), shown on cards/details with a length filter.
+(Empty: every item so far has shipped; see the dated plans in this folder.)
