@@ -307,6 +307,7 @@ describe('detail panel', () => {
         tags: [],
         coverUrl: null,
         removedFromSource: false,
+        pageCount: null,
         status: null,
         note: null,
       }

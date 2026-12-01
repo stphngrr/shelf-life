@@ -17,6 +17,7 @@ function book(overrides: Partial<BrowseBook> = {}): BrowseBook {
     tags: ['fiction', 'the dark side'],
     coverUrl: 'https://example.com/hacienda.jpg',
     removedFromSource: false,
+    pageCount: null,
     status: null,
     note: null,
     ...overrides,

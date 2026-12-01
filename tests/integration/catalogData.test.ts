@@ -39,7 +39,19 @@ describe('catalog data', () => {
         tags: ['kids’ books'],
         coverUrl: 'https://apps.npr.org/best-books/assets/synced/covers/2025/082345570X.jpg',
         removedFromSource: false,
+        pageCount: null,
       })
+    })
+
+    it('includes each book’s page count once it is known', async () => {
+      await runImport(fixtureEntries)
+      await sql(
+        `update public.books set page_count = 40 where id = (select book_id from public.list_entries where source_key = '2025:1')`,
+      )
+
+      const catalog = await fetchCatalog(client)
+
+      expect(catalog.find((item) => item.title === 'A Book of Maps for You')?.pageCount).toBe(40)
     })
 
     it('marks entries that have left the source list', async () => {

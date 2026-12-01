@@ -50,4 +50,6 @@ export interface CatalogItem {
   tags: string[]
   coverUrl: string | null
   removedFromSource: boolean
+  /** From Open Library; null until found, and for books it doesn't know. */
+  pageCount: number | null
 }

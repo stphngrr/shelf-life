@@ -16,7 +16,7 @@ export interface EntryDetail {
 }
 
 // Blurbs, reviewers, and links are left out to keep the full-catalog load small.
-const CATALOG_COLUMNS = 'id, year, edition, tags, removed_from_source_at, book:books!inner(id, title, author, cover_url)'
+const CATALOG_COLUMNS = 'id, year, edition, tags, removed_from_source_at, book:books!inner(id, title, author, cover_url, page_count)'
 
 /** Every list entry with its book, in no particular order. */
 export async function fetchCatalog(client: Client): Promise<CatalogItem[]> {
@@ -33,6 +33,7 @@ export async function fetchCatalog(client: Client): Promise<CatalogItem[]> {
     tags: row.tags,
     coverUrl: row.book.cover_url,
     removedFromSource: row.removed_from_source_at !== null,
+    pageCount: row.book.page_count,
   }))
 }
 

@@ -19,6 +19,7 @@ function book(overrides: Partial<BrowseBook> = {}): BrowseBook {
     tags: ['biography & memoir', 'identity & culture'],
     coverUrl: 'https://example.com/baldwin.jpg',
     removedFromSource: false,
+    pageCount: null,
     status: null,
     note: null,
     ...overrides,
