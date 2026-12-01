@@ -82,6 +82,32 @@ describe('catalog schema', () => {
     expect(data).toMatchObject({ isbn10: '082345570X', isbn13: '9780823455706', cover_url: 'https://example.com/cover.jpg' })
   })
 
+  it('starts a book with no page count, and stores one with its source and check time', async () => {
+    const book = await insertBook()
+    expect(book).toMatchObject({ page_count: null, page_count_source: null, page_count_checked_at: null })
+
+    await sql(
+      `update public.books set page_count = 320, page_count_source = 'open_library_median',
+         page_count_checked_at = '2026-11-30T12:00:00Z' where id = $1`,
+      [book.id],
+    )
+
+    expect(await sql('select page_count, page_count_source, page_count_checked_at::text from public.books')).toEqual([
+      { page_count: 320, page_count_source: 'open_library_median', page_count_checked_at: '2026-11-30 12:00:00+00' },
+    ])
+  })
+
+  it.each([
+    ['a page count below 1', 'page_count = 0'],
+    ['an unknown page count source', "page_count_source = 'goodreads'"],
+  ])('rejects %s', async (_label, assignment) => {
+    const book = await insertBook()
+
+    await expect(sql(`update public.books set ${assignment} where id = $1`, [book.id])).rejects.toMatchObject({
+      code: '23514',
+    })
+  })
+
   it('rejects a duplicate source_key within the same list', async () => {
     const list = await insertList()
     const book = await insertBook()

@@ -68,14 +68,14 @@ isOneToOne: false
                   ]
                 },"books": {
                   Row: {
-                    "author": string,"cover_url": string | null,"id": string,"isbn10": string | null,"isbn13": string | null,"title": string
+                    "author": string,"cover_url": string | null,"id": string,"isbn10": string | null,"isbn13": string | null,"page_count": number | null,"page_count_checked_at": string | null,"page_count_source": string | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author": string,"cover_url"?: string | null,"id"?: string,"isbn10"?: string | null,"isbn13"?: string | null,"title": string
+                    "author": string,"cover_url"?: string | null,"id"?: string,"isbn10"?: string | null,"isbn13"?: string | null,"page_count"?: number | null,"page_count_checked_at"?: string | null,"page_count_source"?: string | null,"title": string
                   }
                   Update: {
-                    "author"?: string,"cover_url"?: string | null,"id"?: string,"isbn10"?: string | null,"isbn13"?: string | null,"title"?: string
+                    "author"?: string,"cover_url"?: string | null,"id"?: string,"isbn10"?: string | null,"isbn13"?: string | null,"page_count"?: number | null,"page_count_checked_at"?: string | null,"page_count_source"?: string | null,"title"?: string
                   }
                   Relationships: [
                     
