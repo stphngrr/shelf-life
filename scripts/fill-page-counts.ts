@@ -7,7 +7,10 @@ import { createOpenLibraryClient } from './openLibrary/client.ts'
 import { fillPageCounts } from './openLibrary/fillPageCounts.ts'
 import { requireEnv } from './requireEnv.ts'
 
-/** About 25–30 minutes of lookups at Open Library's pace; the rest wait for the next run. */
+/**
+ * About 6 minutes at Open Library's pace (one request a second; 40 books per batch, plus a median lookup for
+ * the ~20% missing from it); the rest wait for the next run. The weekly workflow raises it to cover everything.
+ */
 const DEFAULT_LIMIT = 1500
 const BATCH_SIZE = 40
 
